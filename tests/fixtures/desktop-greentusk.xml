@@ -3,23 +3,23 @@
 	<Build ascendClassName="None" characterLevelAutoMode="false" className="Warrior" level="95" mainSocketGroup="1" targetVersion="0_1" viewMode="TREE">
 		<PlayerStat stat="AverageDamage" value="4.59375"/>
 		<PlayerStat stat="AverageBurstDamage" value="4.59375"/>
-		<PlayerStat stat="Speed" value="2.254"/>
+		<PlayerStat stat="Speed" value="2.296"/>
 		<PlayerStat stat="PreEffectiveCritChance" value="5"/>
 		<PlayerStat stat="CritChance" value="5"/>
 		<PlayerStat stat="CritMultiplier" value="2"/>
 		<PlayerStat stat="HitChance" value="100"/>
-		<PlayerStat stat="TotalDPS" value="10.3543125"/>
+		<PlayerStat stat="TotalDPS" value="10.54725"/>
 		<PlayerStat stat="TotalDot" value="0"/>
-		<PlayerStat stat="WithBleedDPS" value="10.3543125"/>
-		<PlayerStat stat="WithIgniteDPS" value="10.3543125"/>
-		<PlayerStat stat="WithPoisonDPS" value="10.3543125"/>
+		<PlayerStat stat="WithBleedDPS" value="10.54725"/>
+		<PlayerStat stat="WithIgniteDPS" value="10.54725"/>
+		<PlayerStat stat="WithPoisonDPS" value="10.54725"/>
 		<PlayerStat stat="TotalDotDPS" value="0"/>
 		<PlayerStat stat="CullingDPS" value="0"/>
 		<PlayerStat stat="ReservationDPS" value="0"/>
-		<PlayerStat stat="CombinedDPS" value="10.3543125"/>
+		<PlayerStat stat="CombinedDPS" value="10.54725"/>
 		<PlayerStat stat="ManaCost" value="12"/>
 		<PlayerStat stat="ManaPercentCost" value="0"/>
-		<PlayerStat stat="ManaPerSecondCost" value="27.048"/>
+		<PlayerStat stat="ManaPerSecondCost" value="27.552"/>
 		<PlayerStat stat="ManaPercentPerSecondCost" value="0"/>
 		<PlayerStat stat="LifeCost" value="0"/>
 		<PlayerStat stat="LifePercentCost" value="0"/>
@@ -36,7 +36,7 @@
 		<PlayerStat stat="SoulCost" value="0"/>
 		<PlayerStat stat="Str" value="215"/>
 		<PlayerStat stat="ReqStr" value="11"/>
-		<PlayerStat stat="Dex" value="168"/>
+		<PlayerStat stat="Dex" value="172"/>
 		<PlayerStat stat="ReqDex" value="15"/>
 		<PlayerStat stat="Int" value="57"/>
 		<PlayerStat stat="Devotion" value="0"/>
@@ -47,7 +47,7 @@
 		<PlayerStat stat="FireMaximumHitTaken" value="1605"/>
 		<PlayerStat stat="ColdMaximumHitTaken" value="1605"/>
 		<PlayerStat stat="ChaosMaximumHitTaken" value="1596"/>
-		<PlayerStat stat="MainHandAccuracy" value="1572"/>
+		<PlayerStat stat="MainHandAccuracy" value="1596"/>
 		<PlayerStat stat="Nightguard" value="0"/>
 		<PlayerStat stat="ReservedNightguard" value="0"/>
 		<PlayerStat stat="Spirit" value="1"/>
@@ -243,9 +243,9 @@ Quality: 0
 LevelReq: 10
 Implicits: 1
 Parried lasts for an additional +1 second
-Adds 11 to 15 Physical Damage
-11% increased Attack Speed
-+11 to Dexterity
+Adds 10 to 17 Physical Damage
+13% increased Attack Speed
++15 to Dexterity
 Engage applies Parried on Hit while in Off-hand
 Hits do not remove the Parried Debuff while in your Main Hand
 All Hits count as Consuming the Parried Debuff while in your Main Hand

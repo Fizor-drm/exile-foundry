@@ -10,9 +10,9 @@ Dexterity: 15
 --------
 Parried lasts for an additional +1 second (implicit)
 --------
-Adds 11 to 15 Physical Damage
-11% increased Attack Speed
-+11 to Dexterity
+Adds 10 to 17 Physical Damage
+13% increased Attack Speed
++15 to Dexterity
 Engage applies Parried on Hit while in Off-hand
 Hits do not remove the Parried Debuff while in your Main Hand
 All Hits count as Consuming the Parried Debuff while in your Main Hand

@@ -23,7 +23,7 @@ MCP の build_define_unique に text と任意の roll_policy を渡す。英語
 
 ## 効果行とデスクトップ照合
 
-[オロの生贄](../tests/fixtures/oro.txt) は Twilight Longsword、Lv54、Str62、Dex44。火ダメージ下限251・上限371と攻撃速度18%は指定範囲の中央。ほかの行も提供値で固定した。
+[オロの生贄](../tests/fixtures/oro.txt) は Twilight Longsword、Lv54、Str62、Dex44。火ダメージ下限251・上限371と攻撃速度18%は指定範囲の中央。Infernal Step の付与レベルは検証用に15と仮定した。ユーザー確認の個体例は13〜19だが、出典間で異なるため付与レベルのロール幅は未確定。
 
 |解釈|効果|
 |---|---|
@@ -36,13 +36,15 @@ MCP の build_define_unique に text と任意の roll_policy を渡す。英語
 |未対応|Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame|
 |未対応|Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame|
 
-[Greentusk](../tests/fixtures/greentusk.txt) は Sanctuary Sword、Lv10、Str11、Dex15。指定された中央値付近の値を固定使用。ロール範囲は未提供のため分位は null。
+[Greentusk](../tests/fixtures/greentusk.txt) は Sanctuary Sword、Lv10、Str11、Dex15。2026-12-18 の訂正値で再計算した。物理ダメージは下限8〜12の中央10、上限14〜20の中央17。攻撃速度は10〜15%の中央12.5%を切り上げて13%、Dexterity は10〜20の中央+15。Parried 延長は1〜2秒の中央を整数で取れないため、ベースの implicit と同じ+1秒を1回だけ採用した。オフハンドの片手剣に共通する Grants Skill: Parry は固有 mod として追加しない。端数のある中央値を丸めた固定値なので roll_policy は fixed、分位は null とする。
+
+ロール幅の出典（ユーザー確認日 2026-12-18）は [Mobalytics 武器](https://mobalytics.gg/poe-2/database/weapons)、[Mobalytics 両手剣](https://mobalytics.gg/poe-2/database/two-handed-swords)、[PoE2Fun Greentusk](https://poe2fun.com/unique/Greentusk)、[PoE Caddy Oro’s Sacrifice](https://poecaddy.com/economy/conquerors-of-wraeclast/unique-weapons/oros-sacrifice)。
 
 |解釈|効果|
 |---|---|
-|済|Adds 11 to 15 Physical Damage|
-|済|11% increased Attack Speed|
-|済|+11 to Dexterity|
+|済|Adds 10 to 17 Physical Damage|
+|済|13% increased Attack Speed|
+|済|+15 to Dexterity|
 |未対応|Parried lasts for an additional +1 second|
 |未対応|Engage applies Parried on Hit while in Off-hand|
 |未対応|Hits do not remove the Parried Debuff while in your Main Hand|
@@ -53,7 +55,7 @@ MCP の build_define_unique に text と任意の roll_policy を渡す。英語
 |装備・主スキル|TotalDPS|TotalEHP|Life|照合結果|
 |---|---:|---:|---:|---|
 |[オロ＋付与 Infernal Step 15](../tests/fixtures/desktop-oro.xml)|404.71599|1571.921182266|1586|113項目差0|
-|[Greentusk＋Eviscerate 1](../tests/fixtures/desktop-greentusk.xml)|10.3543125|1571.921182266|1586|114項目差0|
+|[Greentusk＋Eviscerate 1](../tests/fixtures/desktop-greentusk.xml)|10.54725|1571.921182266|1586|114項目差0|
 
 デスクトップの Infernal Step は CombinedAvg を保存するため、両装備共通の TotalDPS を記載。異なる主スキルの優劣は判定しない。装備本文・付与元・レベル・全 PlayerStat を照合。許容誤差1%、期待値0は完全一致。未対応行もアイテム本文に残る。
 
@@ -67,9 +69,9 @@ MCP の build_define_unique に text と任意の roll_policy を渡す。英語
 |---|---:|---:|---:|
 |Eviscerate、オロ / 同ベース|443.35|22.28|+421.07|
 |付与 Infernal Step、オロ / 同ベース|404.72|付与元なし|判定不能|
-|Engage＋Greentusk / Infernal Step|7.43|443.35|−435.92|
-|併用 / Infernal Step|238.15|443.35|−205.20|
-|併用 / Engage＋Greentusk|238.15|7.43|+230.72|
+|Engage＋Greentusk / Infernal Step|7.49|443.35|−435.85|
+|併用 / Infernal Step|240.29|443.35|−203.06|
+|併用 / Engage＋Greentusk|240.29|7.49|+232.79|
 |Giant's Blood オロ二刀流 / オロ単体|443.35|443.35|0.00|
 |第3武器セット利用 / オロ単体|未解放|443.35|判定不能|
 
@@ -79,4 +81,6 @@ ConfigOptions.lua の useFrenzyCharges、overrideFrenzyCharges、conditionGained
 
 Phase 1D 前には手動定義の更新・履歴管理の方針と、同梱データ更新時に再照合する手順を決める余地がある。市場や strongest の実装は含めていない。
 
-最終の npm test は型検査成功、既存24件と追加4件の計28件合格、失敗・スキップ0件、131.66秒。[追加試験](../tests/manual.test.ts) では保存・再読込、同名優先順位、未知スキル拒否、各剣の全効果行とデスクトップ再保存値、7比較の記録を照合した。別途 stdio の MCP クライアントから両定義を登録し、サーバー再起動後も名前で取得できた。
+訂正前の npm test は型検査成功、既存24件と追加4件の計28件合格、失敗・スキップ0件、131.66秒。[追加試験](../tests/manual.test.ts) では保存・再読込、同名優先順位、未知スキル拒否、各剣の全効果行とデスクトップ再保存値、7比較の記録を照合した。別途 stdio の MCP クライアントから両定義を登録し、サーバー再起動後も名前で取得できた。
+
+訂正後は node tests/manual-run.ts で7比較を再実行し、Greentusk のデスクトップ再保存 XML を更新した。node --test tests/manual.test.ts は4件合格、失敗・スキップ0件。

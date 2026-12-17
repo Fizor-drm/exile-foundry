@@ -35,7 +35,7 @@ push・GitHub リポジトリ作成も行わないでください。
 
 Oro's Sacrifice（Twilight Longsword、Lv54、Str62 / Dex44）:
 
-- Grants Skill: Level 15 Infernal Step
+- Grants Skill: Level 15 Infernal Step（Lv15は検証用の仮定。実際のロール幅は未確定）
 - Bejewelled
 - No Physical Damage
 - Adds 251 to 371 Fire Damage（範囲 234–268 〜 332–410 の中央付近）
@@ -46,10 +46,10 @@ Oro's Sacrifice（Twilight Longsword、Lv54、Str62 / Dex44）:
 
 Greentusk（Sanctuary Sword、Lv10、Str11 / Dex15）:
 
-- Parried lasts for an additional +1 second
-- Adds 11 to 15 Physical Damage
-- 11% increased Attack Speed
-- +11 to Dexterity
+- Parried lasts for an additional +1 second（1〜2秒のうち+1秒を採用。Parry は固有 mod として追加しない）
+- Adds 10 to 17 Physical Damage
+- 13% increased Attack Speed（10〜15%の中央12.5%を切り上げ）
+- +15 to Dexterity
 - Engage applies Parried on Hit while in Off-hand
 - Hits do not remove the Parried Debuff while in your Main Hand
 - All Hits count as Consuming the Parried Debuff while in your Main Hand

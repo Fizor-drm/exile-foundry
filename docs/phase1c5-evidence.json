@@ -27,7 +27,7 @@
       "roll_policy": "median"
     },
     {
-      "text": "Item Class: One Hand Swords\nRarity: Unique\nGreentusk\nSanctuary Sword\n--------\nRequirements:\nLevel: 10\nStrength: 11\nDexterity: 15\n--------\nParried lasts for an additional +1 second (implicit)\n--------\nAdds 11 to 15 Physical Damage\n11% increased Attack Speed\n+11 to Dexterity\nEngage applies Parried on Hit while in Off-hand\nHits do not remove the Parried Debuff while in your Main Hand\nAll Hits count as Consuming the Parried Debuff while in your Main Hand",
+      "text": "Item Class: One Hand Swords\nRarity: Unique\nGreentusk\nSanctuary Sword\n--------\nRequirements:\nLevel: 10\nStrength: 11\nDexterity: 15\n--------\nParried lasts for an additional +1 second (implicit)\n--------\nAdds 10 to 17 Physical Damage\n13% increased Attack Speed\n+15 to Dexterity\nEngage applies Parried on Hit while in Off-hand\nHits do not remove the Parried Debuff while in your Main Hand\nAll Hits count as Consuming the Parried Debuff while in your Main Hand",
       "source": "user_provided",
       "roll_policy": "fixed"
     }
@@ -453,8 +453,8 @@
           "warnings": [],
           "metrics": {
             "offence": {
-              "hit_dps": 7.429775122549,
-              "combined_dps": 7.429775122549
+              "hit_dps": 7.4947402912621,
+              "combined_dps": 7.4947402912621
             },
             "defence": {
               "ehp": 1571.921182266,
@@ -469,12 +469,12 @@
             "resource": {
               "mana": 524,
               "regen": 21,
-              "cost_per_second": 25.633725490196,
+              "cost_per_second": 25.85786407767,
               "spirit": 1,
               "unreserved": 1
             },
             "speed": {
-              "actions_per_second": 2.1361437908497,
+              "actions_per_second": 2.1548220064725,
               "movement_modifier": 1
             },
             "price": null,
@@ -556,7 +556,7 @@
           "weapon_set": 1,
           "main": 1
         },
-        "partial_delta": -435.91576157813097,
+        "partial_delta": -435.8507964094179,
         "delta": null,
         "relative": null,
         "contributes": null,
@@ -685,8 +685,8 @@
           "warnings": [],
           "metrics": {
             "offence": {
-              "hit_dps": 233.9394868932,
-              "combined_dps": 238.14623674318
+              "hit_dps": 236.007275,
+              "combined_dps": 240.28862699771
             },
             "defence": {
               "ehp": 1429.0640394089,
@@ -701,12 +701,12 @@
             "resource": {
               "mana": 524,
               "regen": 21,
-              "cost_per_second": 25.910058252427,
+              "cost_per_second": 26.139076923077,
               "spirit": 1,
               "unreserved": 1
             },
             "speed": {
-              "actions_per_second": 2.1591715210356,
+              "actions_per_second": 2.1782564102564,
               "movement_modifier": 1
             },
             "price": null,
@@ -788,7 +788,7 @@
           "weapon_set": 1,
           "main": 1
         },
-        "partial_delta": -205.1992999575,
+        "partial_delta": -203.05690970297,
         "delta": null,
         "relative": null,
         "contributes": null,
@@ -933,8 +933,8 @@
           "warnings": [],
           "metrics": {
             "offence": {
-              "hit_dps": 233.9394868932,
-              "combined_dps": 238.14623674318
+              "hit_dps": 236.007275,
+              "combined_dps": 240.28862699771
             },
             "defence": {
               "ehp": 1429.0640394089,
@@ -949,12 +949,12 @@
             "resource": {
               "mana": 524,
               "regen": 21,
-              "cost_per_second": 25.910058252427,
+              "cost_per_second": 26.139076923077,
               "spirit": 1,
               "unreserved": 1
             },
             "speed": {
-              "actions_per_second": 2.1591715210356,
+              "actions_per_second": 2.1782564102564,
               "movement_modifier": 1
             },
             "price": null,
@@ -997,8 +997,8 @@
           "warnings": [],
           "metrics": {
             "offence": {
-              "hit_dps": 7.429775122549,
-              "combined_dps": 7.429775122549
+              "hit_dps": 7.4947402912621,
+              "combined_dps": 7.4947402912621
             },
             "defence": {
               "ehp": 1571.921182266,
@@ -1013,12 +1013,12 @@
             "resource": {
               "mana": 524,
               "regen": 21,
-              "cost_per_second": 25.633725490196,
+              "cost_per_second": 25.85786407767,
               "spirit": 1,
               "unreserved": 1
             },
             "speed": {
-              "actions_per_second": 2.1361437908497,
+              "actions_per_second": 2.1548220064725,
               "movement_modifier": 1
             },
             "price": null,
@@ -1036,7 +1036,7 @@
           "weapon_set": 1,
           "main": 1
         },
-        "partial_delta": 230.716461620631,
+        "partial_delta": 232.7938867064479,
         "delta": null,
         "relative": null,
         "contributes": null,
