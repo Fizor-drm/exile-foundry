@@ -1,3 +1,5 @@
+import { generate } from './generation.ts'
+import { testHypothesis } from './evidence.ts'
 import { check, defaults, Failure, type BuildState, type Change, type Input } from './contracts.ts'
 import { apply } from './editor.ts'
 import { validate, metrics } from './validation.ts'
@@ -151,6 +153,7 @@ async function uniques(e: Evaluation, base: Trial, a: Input<'build_eval_uniques'
 }
 export async function run(e: Evaluation) {
   const task = e.task
+  if (task.tool === 'build_test_hypothesis') return testHypothesis(e, task.args)
   const base = await e.trial({}, 'baseline')
   check(base, 'constraints_unsatisfiable', 'Invalid source', e.rejected)
   e.details.baseline = metrics(base.result)
@@ -159,6 +162,7 @@ export async function run(e: Evaluation) {
     (c) => !base.state.conditions.some((x) => x.key === c.key && x.value === c.value),
   )
   e.details.custom_modifiers_excluded = !!e.source.customMods
+  if (task.tool === 'build_generate_start') return generate(e, base, task.args, moves)
   if (task.tool === 'build_search_start') return explore(e, base, task.args)
   if (task.tool === 'build_eval_uniques') return uniques(e, base, task.args)
   if (task.tool === 'build_compare') {
@@ -207,7 +211,7 @@ function replaceTree(t: Trial, b: BuildState): Change {
     },
   }
 }
-function* moves(t: Trial, index: Index, a: Seed) {
+function* moves(t: Trial, index: Index, a: Seed | Input<'build_generate_start'>) {
   const b = t.state
   const { nodes, distance } = nearby(b, index)
   const need = t.audit.issues.find((i) => i.code === 'attribute_requirement_unmet')
@@ -230,7 +234,7 @@ function* moves(t: Trial, index: Index, a: Seed) {
   for (const gear of a.repair_gear ?? [])
     yield { patch: { ...t.candidate, gear: { ...t.candidate.gear, ...gear } }, kind: 'equipment' }
   if (t.audit.issues.length)
-    for (const d of a.downgrades ?? []) {
+    for (const d of ('downgrades' in a ? a.downgrades : undefined) ?? []) {
       const g = b.groups[d.group - 1]?.gems[d.gem - 1]
       if (g && d.to < g.level)
         yield {
@@ -277,7 +281,11 @@ async function explore(e: Evaluation, base: Trial, a: Seed) {
   const reserve = () =>
     Math.max(
       1,
-      Math.min(3, new Set(pool.map((t) => conceptKey(t.state, e.index))).size, Math.floor(e.budget / 3)),
+      Math.min(
+        3,
+        new Set(pool.map((t) => conceptKey(t.state, e.index, t.result))).size,
+        Math.floor(e.budget / 3),
+      ),
     )
   const remaining = () => e.budget - e.evaluations > reserve()
   const penalty = (t: Trial) => t.audit.issues.reduce((n, i) => n + (i.missing ?? Infinity), 0)
@@ -359,7 +367,7 @@ async function explore(e: Evaluation, base: Trial, a: Seed) {
     for (const t of pool) {
       e.guard()
       if (e.evaluations >= e.budget) break
-      const concept = conceptKey(t.state, e.index)
+      const concept = conceptKey(t.state, e.index, t.result)
       if (concepts.has(concept)) continue
       try {
         validate(t.state, t.result, e.index, 'final', a.limits)

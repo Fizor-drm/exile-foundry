@@ -12,6 +12,14 @@ import { catalog } from '../data-index/index.ts'
 import { Service } from '../build-service/service.ts'
 import { market, schemas, type Tool as Name } from '../build-service/contracts.ts'
 const descriptions: Record<Name, string> = {
+  build_search_mechanics:
+    'Find static PoB2 text and tags by mechanic (e.g. frenzy_charge), role and source. No performance inference.',
+  build_find_synergies:
+    'Trace resource generation, spending, triggers and frequency from a catalog source and ID.',
+  build_test_hypothesis:
+    'Start paired PoB trials relative to a candidate. Read evidence via job_result. Conditions remain hypothetical.',
+  build_generate_start:
+    'Start bounded one_button or eccentric generation from optional declared seeds. Read with job_result, apply explicitly.',
   build_eval_neighbors:
     'Start frontier or shortest notable/keystone path deltas. Fetch with job_result.',
   build_eval_uniques:

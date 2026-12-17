@@ -116,6 +116,12 @@ export class Service {
     const index = this.index
     if ('patch' in args) check(args.patch === '1.0', 'unsupported_patch', String(args.patch))
     switch (tool) {
+      case 'build_search_mechanics':
+        return { data: index.mechanics.search(args) }
+      case 'build_find_synergies':
+        return { data: index.mechanics.chain(args) }
+      case 'build_generate_start':
+      case 'build_test_hypothesis':
       case 'build_eval_neighbors':
       case 'build_eval_uniques':
       case 'build_compare':

@@ -12,6 +12,7 @@ type Job = {
   status: 'running' | 'completed' | 'cancelled' | 'failed'
   error?: Fault
   expires: number
+  continued?: boolean
 }
 export class Jobs {
   private cache = new Cache()
@@ -27,6 +28,52 @@ export class Jobs {
     check(!this.active, 'job_already_running', 'One active search allowed', this.active?.job_id)
     const doc = structuredClone({ state: source.state, reference: source.reference })
     const e = new Evaluation(this.index, this.worker, this.cache, doc.state, task)
+    if (task.tool === 'build_generate_start' && task.args.continue_from) {
+      const id = task.args.continue_from
+      const previous = this.records.get(id)
+      check(
+        previous && previous.expires > Date.now() && previous.e.task.tool === 'build_generate_start',
+        'job_not_found',
+        id,
+      )
+      check(previous.status === 'completed', 'job_not_finished', id)
+      check(
+        previous.doc.reference.build_id === doc.reference.build_id &&
+          previous.doc.reference.revision === doc.reference.revision,
+        'revision_conflict',
+        id,
+      )
+      const prev = previous.e
+      check(
+        prev.task.tool === 'build_generate_start' &&
+          prev.task.args.profile === task.args.profile &&
+          !!prev.task.args.reproducible === !!task.args.reproducible,
+        'invalid_input',
+        'Continue the same profile and timing mode',
+      )
+      const rounds = (prev.details.rounds as unknown[] | undefined)?.length ?? 0
+      const consumed = Number(prev.details.prior_rounds ?? 0) + rounds
+      check(
+        !previous.continued &&
+          consumed < 5 &&
+          prev.evaluations < prev.budget &&
+          !prev.reason?.startsWith('time'),
+        'constraints_unsatisfiable',
+        'Iteration budget exhausted or already continued',
+      )
+      e.budget = prev.budget
+      e.evaluations = prev.evaluations
+      e.completed = prev.completed
+      e.visits = prev.visits
+      e.cache_hits = prev.cache_hits
+      e.deadline = Math.min(
+        e.deadline,
+        performance.now() + Number(prev.details.remaining_ms ?? Infinity),
+      )
+      e.details.prior_rounds = consumed
+      task.args.rounds = Math.min(task.args.rounds ?? 2, 5 - consumed)
+      previous.continued = true
+    }
     const job: Job = { job_id: randomUUID(), doc, e, status: 'running', expires: Infinity }
     this.active = job
     if (this.records.size >= 16) this.records.delete(this.records.keys().next().value!)
@@ -58,6 +105,8 @@ export class Jobs {
       }
     } finally {
       clearTimeout(timer)
+      if (e.task.tool === 'build_generate_start' && Number.isFinite(e.deadline))
+        e.details.remaining_ms = Math.max(0, e.deadline - performance.now())
       e.previous = undefined
       if (e.task.args.reproducible) e.cache = new Cache()
       if (e.cancelled) {
