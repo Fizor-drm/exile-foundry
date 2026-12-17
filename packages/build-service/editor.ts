@@ -109,10 +109,14 @@ export function structural(b: BuildState, index: Index) {
       String(n.id),
     )
   }
-  for(const slot of Object.keys(b.gear)){
-    if(!slot.startsWith('Jewel '))continue
-    const id=Number(slot.slice(6))
-    check(slot==='Jewel '+id && ids.has(id) && index.nodes.get(id)?.type==='Socket','invalid_slot',slot)
+  for (const slot of Object.keys(b.gear)) {
+    if (!slot.startsWith('Jewel ')) continue
+    const id = Number(slot.slice(6))
+    check(
+      slot === 'Jewel ' + id && ids.has(id) && index.nodes.get(id)?.type === 'Socket',
+      'invalid_slot',
+      slot,
+    )
   }
   const seen = reachable(b, index)
   check(
@@ -153,7 +157,11 @@ export function structural(b: BuildState, index: Index) {
 
 function applyGear(b: BuildState, index: Index, gear: Input<'build_set_gear'>['gear']) {
   for (const [slot, v] of Object.entries(gear)) {
-    check(/^Jewel [1-9]\d*$/.test(slot) || (index.db.slots.includes(slot) && !slot.includes('Jewel Socket')), 'invalid_slot', slot)
+    check(
+      /^Jewel [1-9]\d*$/.test(slot) || (index.db.slots.includes(slot) && !slot.includes('Jewel Socket')),
+      'invalid_slot',
+      slot,
+    )
     if (v.kind === 'empty') {
       delete b.gear[slot]
       continue
@@ -211,10 +219,19 @@ export function apply(b: BuildState, index: Index, c: Change) {
   if (c.tree) setTree(b, index, c.tree)
   if (c.gear) applyGear(b, index, c.gear)
   if (c.skills) {
-    b.groups = c.skills.groups
+    b.groups = structuredClone(c.skills.groups)
     b.main = c.skills.main
   }
+  for (const d of c.downgrades ?? []) {
+    const gem = b.groups[d.group - 1]?.gems[d.gem - 1]
+    check(d.disclosed && gem && gem.level > d.to, 'invalid_gem', 'Explicit downgrade required')
+    gem.level = d.to
+  }
   if (c.config) {
+    if (c.config.reset) {
+      b.conditions = []
+      b.customMods = undefined
+    }
     const inputs = new Map(b.conditions.map((v) => [v.key, v]))
     if (c.config.scenario) {
       b.scenario = c.config.scenario

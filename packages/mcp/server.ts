@@ -12,6 +12,16 @@ import { catalog } from '../data-index/index.ts'
 import { Service } from '../build-service/service.ts'
 import { market, schemas, type Tool as Name } from '../build-service/contracts.ts'
 const descriptions: Record<Name, string> = {
+  build_eval_neighbors:
+    'Start frontier or shortest notable/keystone path deltas. Fetch with job_result.',
+  build_eval_uniques:
+    'Start full slot or filtered unique trials, ranked by objective. Fetch with job_result.',
+  build_compare: 'Start Pareto comparison of candidate patches on this revision. Fetch with job_result.',
+  build_search_start:
+    'Start bounded search from fixed seed patches. Optional explicit downgrades use 1-based group and gem indices.',
+  job_status: 'Inspect running job and budget counters.',
+  job_result: 'Read results or request partial results while running.',
+  job_cancel: 'Discard the running job and interrupt its search worker.',
   build_search: 'Search pinned PoB2 by name or ID. Empty query lists a page.',
   build_unique_info:
     'Look up a unique by exact name or category:id. Generated items cannot be equipped by template.',
@@ -25,7 +35,7 @@ const descriptions: Record<Name, string> = {
   build_set_skills:
     'Replace all groups. Main is 1-based. Gem name or catalog ID. Specify levels explicitly.',
   build_set_gear:
-    'Patch named slots with unique (roll percentile 0–100), manual rare text, template or explicit empty.',
+    'Patch named slots (passive rare jewels use Jewel <node ID>) with unique (roll percentile 0–100), manual rare text, template or explicit empty.',
   build_set_config:
     'Patch PoB conditions with evidence. Boss profiles set Pinnacle. No speculative buffs.',
   build_apply_candidate: 'Atomically apply a candidate patch against its source build_id and revision.',
@@ -53,7 +63,11 @@ try {
   const index = await catalog(resolve(root, '.local'), lock.commit, () =>
     pool.interactive.request({ op: 'index' }, 60000),
   )
-  const service = new Service(index, pool.interactive, market)
+  const service = new Service(index, pool.interactive, market, pool.search)
+  server.onclose = () => {
+    service.shutdown()
+    void close()
+  }
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: Object.entries(schemas).map(([name, s]) => ({
       name,

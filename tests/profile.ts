@@ -14,7 +14,7 @@ function load() {
 try {
   const index = await catalog('.local', lock.commit, () => w.request({ op: 'index' }, 60000))
   const b = read({ input: readFileSync('tests/fixtures/complex.xml', 'utf8') }, index)
-  const samples: Array<Record<string,unknown> & {baseline:boolean}> = [],
+  const samples: Array<Record<string, unknown> & { baseline: boolean }> = [],
     expected = new Map()
   const started = new Date()
   for (const baseline of [true, false]) {

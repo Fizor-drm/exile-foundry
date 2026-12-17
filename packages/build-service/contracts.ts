@@ -3,7 +3,7 @@ export const defaults = {
   evaluations: 100,
   normal_ms: 30000,
   worker_limit: 40,
-  rss_limit_bytes: 1.5*1024**3,
+  rss_limit_bytes: 1.5 * 1024 ** 3,
   timeout_ms: 15000,
   roll: 50,
 } as const
@@ -112,9 +112,15 @@ const tree = z.strictObject({
   weapon_set: id.max(3).optional(),
 })
 const skills = z.strictObject({ groups: z.array(group).max(50), main: id })
-const config = z.strictObject({ scenario: scenario.optional(), conditions: z.array(condition) })
+const config = z.strictObject({
+  reset: z.boolean().optional(),
+  scenario: scenario.optional(),
+  conditions: z.array(condition),
+})
+const downgrade = z.strictObject({ group: id, gem: id, to: id.max(40), disclosed: z.literal(true) })
 const change = z
   .strictObject({
+    downgrades: z.array(downgrade).max(20).optional(),
     tree: tree.optional(),
     skills: skills.optional(),
     gear: gear.optional(),
@@ -124,7 +130,49 @@ const change = z
 const ref = { build_id: name, revision: id }
 const read = { build_id: name }
 const version = { patch: name.optional(), league: name.optional(), progression: progression.optional() }
+const job = {
+  ...ref,
+  evaluations: id.max(defaults.evaluations).optional(),
+  time_ms: id.max(defaults.normal_ms).optional(),
+  reproducible: z.boolean().optional(),
+  objective: z.enum(['CombinedDPS', 'TotalEHP', 'Speed']).optional(),
+}
+const jobId = { job_id: name }
 export const schemas = {
+  build_eval_neighbors: z.strictObject({
+    ...job,
+    mode: z.enum(['frontier', 'path', 'both']),
+    targets: z.array(id).min(1).max(500).optional(),
+    auto_attribute: attr.optional(),
+  }),
+  build_eval_uniques: z.strictObject({
+    ...job,
+    slot: name,
+    scope: z.enum(['all', 'filtered']),
+    names: z.array(name).min(1).max(500).optional(),
+    category: name.optional(),
+    roll: z.number().min(0).max(100).optional(),
+    variant: name.optional(),
+  }),
+  build_compare: z.strictObject({ ...job, candidates: z.array(change).min(2).max(100) }),
+  build_search_start: z.strictObject({
+    ...job,
+    seeds: z.array(change).max(20).optional(),
+    repair_gear: z.array(gear).max(20).optional(),
+    downgrades: z.array(downgrade).max(20).optional(),
+    limits: z
+      .strictObject({
+        min_resist: z.number().optional(),
+        min_dps: z.number().optional(),
+        min_ehp: z.number().optional(),
+        max_price: z.number().optional(),
+        max_operations: z.number().optional(),
+      })
+      .optional(),
+  }),
+  job_status: z.strictObject(jobId),
+  job_cancel: z.strictObject(jobId),
+  job_result: z.strictObject({ ...jobId, partial: z.boolean().optional() }),
   build_search: z.strictObject({
     kind: z.enum(['class', 'ascendancy', 'gem', 'unique', 'node', 'quest', 'config', 'slot']),
     query: z.string().max(250),

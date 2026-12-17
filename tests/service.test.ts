@@ -189,30 +189,59 @@ test('§5 — rejected edits are atomic; search records deficits, final enforces
     'attribute_requirement_unmet',
   )
 })
-test('passive jewel — synthetic Spark import, detach, reattach, export and desktop reload',async()=>{
-const input=file('tests/fixtures/complex-jewel.xml')
-const a=await call('build_import',{input})
-const slot='Jewel 32671'
-const {build_id}=a.reference
-assert.equal(a.data.audit.points.normal.used,110)
-assert.equal(a.provenance.gear_assumptions.slots[slot].source,'user_provided')
-await call('build_set_tree',{...a.reference,action:'remove',nodes:[{id:32671}]},'invalid_slot')
-await call('build_import',{input:input.replace('Chimeric Vessel\nEmerald','Chimeric Vessel\nDiamond').replace('Chimeric Vessel\r\nEmerald','Chimeric Vessel\r\nDiamond')},'unsupported_mechanics')
-const off=await call('build_set_gear',{...a.reference,gear:{[slot]:{kind:'empty'}}})
-assert(off.data.metrics.offence.combined_dps<a.data.metrics.offence.combined_dps)
-const on=await call('build_set_gear',{...off.reference,gear:{[slot]:{kind:'manual',text:'Rarity: RARE\nChimeric Vessel\nEmerald\n10% increased Lightning Damage\n15% increased Elemental Ailment Threshold'}}})
-assert.deepEqual(on.data.metrics,a.data.metrics)
-const parser=new XMLParser({ignoreAttributes:false})
-const actual=parser.parse(decode((await call('build_export',{build_id,format:'code'})).data.code)).PathOfBuilding2
-const desktop=parser.parse(file('tests/fixtures/desktop-jewel.xml')).PathOfBuilding2
-assert.deepEqual(actual.Tree.Spec.Sockets.Socket,{'@_nodeId':'32671','@_itemId':'11'})
-assert.deepEqual(actual.Tree.Spec,desktop.Tree.Spec)
-assert.deepEqual(actual.Items.Item,desktop.Items.Item)
-assert.match(actual.Items.Item.find((i:any)=>i['@_id']==='11')['#text'],/10% increased Lightning Damage/)
-compareStats(actual,desktop)
-assert((await call('build_export',{build_id,format:'build'})).data.omitted_features.includes('passive_jewels'))
+test('passive jewel — synthetic Spark import, detach, reattach, export and desktop reload', async () => {
+  const input = file('tests/fixtures/complex-jewel.xml')
+  const a = await call('build_import', { input })
+  const slot = 'Jewel 32671'
+  const { build_id } = a.reference
+  assert.equal(a.data.audit.points.normal.used, 110)
+  assert.equal(a.provenance.gear_assumptions.slots[slot].source, 'user_provided')
+  await call(
+    'build_set_tree',
+    { ...a.reference, action: 'remove', nodes: [{ id: 32671 }] },
+    'invalid_slot',
+  )
+  await call(
+    'build_import',
+    {
+      input: input
+        .replace('Chimeric Vessel\nEmerald', 'Chimeric Vessel\nDiamond')
+        .replace('Chimeric Vessel\r\nEmerald', 'Chimeric Vessel\r\nDiamond'),
+    },
+    'unsupported_mechanics',
+  )
+  const off = await call('build_set_gear', { ...a.reference, gear: { [slot]: { kind: 'empty' } } })
+  assert(off.data.metrics.offence.combined_dps < a.data.metrics.offence.combined_dps)
+  const on = await call('build_set_gear', {
+    ...off.reference,
+    gear: {
+      [slot]: {
+        kind: 'manual',
+        text: 'Rarity: RARE\nChimeric Vessel\nEmerald\n10% increased Lightning Damage\n15% increased Elemental Ailment Threshold',
+      },
+    },
+  })
+  assert.deepEqual(on.data.metrics, a.data.metrics)
+  const parser = new XMLParser({ ignoreAttributes: false })
+  const actual = parser.parse(
+    decode((await call('build_export', { build_id, format: 'code' })).data.code),
+  ).PathOfBuilding2
+  const desktop = parser.parse(file('tests/fixtures/desktop-jewel.xml')).PathOfBuilding2
+  assert.deepEqual(actual.Tree.Spec.Sockets.Socket, { '@_nodeId': '32671', '@_itemId': '11' })
+  assert.deepEqual(actual.Tree.Spec, desktop.Tree.Spec)
+  assert.deepEqual(actual.Items.Item, desktop.Items.Item)
+  assert.match(
+    actual.Items.Item.find((i: any) => i['@_id'] === '11')['#text'],
+    /10% increased Lightning Damage/,
+  )
+  compareStats(actual, desktop)
+  assert(
+    (await call('build_export', { build_id, format: 'build' })).data.omitted_features.includes(
+      'passive_jewels',
+    ),
+  )
 })
-function compareStats(actual:any,desktop:any){
+function compareStats(actual: any, desktop: any) {
   for (const key of [
     'Life',
     'TotalEHP',

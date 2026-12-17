@@ -129,8 +129,11 @@ export function read(i: Input<'build_import'>, index: Index): BuildState {
   )
   const equipped = new Set<number>()
   const gear: BuildState['gear'] = {}
-  const sockets = list(spec.Sockets?.Socket).map(s=>({'@_name':'Jewel '+s['@_nodeId'],'@_itemId':s['@_itemId']}))
-  for (const slot of [...list(items?.Slot),...sockets]) {
+  const sockets = list(spec.Sockets?.Socket).map((s) => ({
+    '@_name': 'Jewel ' + s['@_nodeId'],
+    '@_itemId': s['@_itemId'],
+  }))
+  for (const slot of [...list(items?.Slot), ...sockets]) {
     const id = Number(slot['@_itemId'])
     if (id === 0) continue
     check(!equipped.has(id), 'invalid_item', 'Duplicate equipped item ' + id)
@@ -138,7 +141,9 @@ export function read(i: Input<'build_import'>, index: Index): BuildState {
     const item = list(x.Items?.Item).find((v) => Number(v['@_id']) === id)
     const name = slot['@_name']
     check(
-      item?.['#text'] && (index.db.slots.includes(name)||sockets.includes(slot as typeof sockets[number])) && !Object.hasOwn(gear, name),
+      item?.['#text'] &&
+        (index.db.slots.includes(name) || sockets.includes(slot as (typeof sockets)[number])) &&
+        !Object.hasOwn(gear, name),
       'invalid_item',
       String(name),
     )
@@ -250,7 +255,11 @@ export function write(b: BuildState, index: Index) {
   }
   if (b.nodeNotes) spec.Notes = b.nodeNotes
   const slots = Object.entries(b.gear)
-  spec.Sockets={Socket:slots.flatMap(([slot],i)=>slot.startsWith('Jewel ')?[{'@_nodeId':slot.slice(6),'@_itemId':i+1}]:[])}
+  spec.Sockets = {
+    Socket: slots.flatMap(([slot], i) =>
+      slot.startsWith('Jewel ') ? [{ '@_nodeId': slot.slice(6), '@_itemId': i + 1 }] : [],
+    ),
+  }
   const groups = b.groups.map((g) => ({
     ...g.extra,
     '@_enabled': g.enabled ?? true,
@@ -296,7 +305,9 @@ export function write(b: BuildState, index: Index) {
         ItemSet: {
           '@_id': 1,
           '@_weaponSet': b.weapon_set,
-          Slot: slots.map(([slot, g], i) => ({ ...g.slotOptions, '@_name': slot, '@_itemId': i + 1 })).filter(s=>!s['@_name'].startsWith('Jewel ')),
+          Slot: slots
+            .map(([slot, g], i) => ({ ...g.slotOptions, '@_name': slot, '@_itemId': i + 1 }))
+            .filter((s) => !s['@_name'].startsWith('Jewel ')),
           RuneSlot: b.runeSlots,
         },
       },

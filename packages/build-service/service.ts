@@ -1,3 +1,5 @@
+import { Jobs } from './jobs.ts'
+import type { SearchWorker } from './evaluation.ts'
 import { randomUUID } from 'node:crypto'
 import {
   check,
@@ -30,7 +32,12 @@ export class Service {
   private index: Index
   private worker: Calculator
   private market: MarketCapability
-  constructor(index: Index, worker: Calculator, market: MarketCapability) {
+  private jobs?: Jobs
+  shutdown() {
+    this.jobs?.shutdown()
+  }
+  constructor(index: Index, worker: Calculator, market: MarketCapability, search?: SearchWorker) {
+    if (search) this.jobs = new Jobs(index, search)
     this.index = index
     this.worker = worker
     this.market = market
@@ -101,11 +108,25 @@ export class Service {
       })
     }
   }
-  private async execute(cmd: Command, doc?: Document): Promise<{ doc?: Document; data: unknown }> {
+  private async execute(
+    cmd: Command,
+    doc?: Document,
+  ): Promise<{ doc?: Pick<Document, 'state' | 'reference'>; data: unknown }> {
     const { tool, args } = cmd
     const index = this.index
     if ('patch' in args) check(args.patch === '1.0', 'unsupported_patch', String(args.patch))
     switch (tool) {
+      case 'build_eval_neighbors':
+      case 'build_eval_uniques':
+      case 'build_compare':
+      case 'build_search_start':
+        check(this.jobs, 'engine_crashed', 'Search worker not configured')
+        return this.jobs.start(cmd, doc!)
+      case 'job_result':
+      case 'job_cancel':
+      case 'job_status':
+        check(this.jobs, 'job_not_found', args.job_id)
+        return this.jobs.read(args.job_id, tool, tool === 'job_result' && args.partial)
       case 'build_search':
         return { data: index.search(args) }
       case 'build_unique_info':
@@ -174,7 +195,12 @@ export class Service {
           break
       }
       apply(b, index, change)
-      if (tool === 'build_set_tree' && args.weapon_set === undefined && !Object.keys(b.gear).some(k=>k.startsWith('Jewel '))) previous = doc!.cache.xml
+      if (
+        tool === 'build_set_tree' &&
+        args.weapon_set === undefined &&
+        !Object.keys(b.gear).some((k) => k.startsWith('Jewel '))
+      )
+        previous = doc!.cache.xml
     }
     structural(b, index)
     const result = await this.worker.request({

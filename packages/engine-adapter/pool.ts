@@ -32,8 +32,9 @@ type Message = {
   guide?: boolean
 }
 export class Worker {
-  rss=0
-  rssLimit:number
+  private generation = 0
+  rss = 0
+  rssLimit: number
   limit: number
   child?: ChildProcessWithoutNullStreams
   count = 0
@@ -43,9 +44,12 @@ export class Worker {
   last = ''
   private queue = Promise.resolve()
   private pending?: { resolve: (v: any) => void; reject: (e: Error) => void }
-  constructor(limit: number = defaults.worker_limit,rssLimit=Number(process.env.POB_RSS_LIMIT_BYTES??defaults.rss_limit_bytes)) {
-    if(!Number.isSafeInteger(rssLimit)||rssLimit<=0)throw Error('invalid_rss_limit')
-    this.rssLimit=rssLimit
+  constructor(
+    limit: number = defaults.worker_limit,
+    rssLimit = Number(process.env.POB_RSS_LIMIT_BYTES ?? defaults.rss_limit_bytes),
+  ) {
+    if (!Number.isSafeInteger(rssLimit) || rssLimit <= 0) throw Error('invalid_rss_limit')
+    this.rssLimit = rssLimit
     this.limit = limit
   }
   private async boot() {
@@ -60,7 +64,7 @@ export class Worker {
     )
     this.child = child
     this.starts++
-    this.rss=0
+    this.rss = 0
     this.count = 0
     this.last = ''
     child.stderr.pipe(process.stderr, { end: false })
@@ -123,7 +127,8 @@ export class Worker {
     )
     return next
   }
-  abort(){
+  abort() {
+    this.generation++
     this.pending?.reject(Error('engine_aborted'))
     this.child?.kill()
   }
@@ -141,10 +146,13 @@ export class Worker {
     })
   }
   request(q: Message, timeout: number = defaults.timeout_ms) {
+    const generation = this.generation
     return this.enqueue(async () => {
       try {
-        if (this.count >= this.limit || this.rss>=this.rssLimit) await this.retire()
+        if (this.count >= this.limit || this.rss >= this.rssLimit) await this.retire()
+        if (generation !== this.generation) throw Error('engine_aborted')
         if (!this.child) await this.boot()
+        if (generation !== this.generation) throw Error('engine_aborted')
         const edit = !!(q.tree && q.previous && digest(q.previous) === this.last)
         const request = edit
           ? { op: 'edit', tree: q.tree, baseline: q.baseline }
@@ -154,7 +162,7 @@ export class Worker {
         const v = await reply
         if (q.op !== 'index') {
           this.count++
-          this.rss=v.rss
+          this.rss = v.rss
           this.last = digest(v.xml)
           v.method = edit ? 'in_place' : 'full'
         }

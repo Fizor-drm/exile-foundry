@@ -56,7 +56,15 @@ export function validate(
   )
   for (const [slot, piece] of Object.entries(b.gear)) {
     const item = r.gear[slot]
-    if(slot.startsWith('Jewel ')) check(item && ['Ruby','Emerald','Sapphire'].includes(item.base) && item.rarity==='RARE' && !item.unsupported.length,'unsupported_mechanics',slot)
+    if (slot.startsWith('Jewel '))
+      check(
+        item &&
+          ['Ruby', 'Emerald', 'Sapphire'].includes(item.base) &&
+          item.rarity === 'RARE' &&
+          !item.unsupported.length,
+        'unsupported_mechanics',
+        slot,
+      )
     check(item?.valid, 'invalid_item', slot)
     if (piece.variantIndex) check(piece.variantIndex === item.variant, 'invalid_variant', slot)
     if (piece.source !== 'user_provided')
