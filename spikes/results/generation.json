@@ -1,0 +1,817 @@
+{
+  "patch": "1.0",
+  "league": null,
+  "pob_version": "3d6df1a6600976d50131baa5698e606f31e51db5",
+  "config_scenario": "baseline",
+  "gear_assumptions": "template",
+  "optimality": "best_of_evaluated",
+  "method": "fixed repair sequence + paired XML reload",
+  "budget": 500,
+  "evaluations": 76,
+  "visits": 30,
+  "truncated": false,
+  "reason": null,
+  "elapsed_ms": 10401.5564,
+  "startup_ms": 3149.1686,
+  "roll_percentile": 50,
+  "price": null,
+  "market": "market_unavailable",
+  "repairs": [
+    {
+      "base": "Tattered Robe",
+      "slot": "Body Armour",
+      "mods": [
+        "+40 to Spirit",
+        "+32% to Fire Resistance",
+        "+32% to Cold Resistance",
+        "+32% to Lightning Resistance"
+      ]
+    },
+    {
+      "base": "Twig Circlet",
+      "slot": "Helmet",
+      "mods": [
+        "+30 to Intelligence",
+        "+32% to Fire Resistance",
+        "+32% to Cold Resistance"
+      ]
+    },
+    {
+      "base": "Rope Cuffs",
+      "slot": "Gloves",
+      "mods": [
+        "+30 to Intelligence",
+        "+32% to Cold Resistance",
+        "+32% to Lightning Resistance"
+      ]
+    },
+    {
+      "base": "Silk Slippers",
+      "slot": "Boots",
+      "mods": [
+        "+30 to Intelligence",
+        "+32% to Fire Resistance",
+        "+32% to Lightning Resistance"
+      ]
+    },
+    {
+      "base": "Rawhide Belt",
+      "slot": "Belt",
+      "mods": [
+        "+32% to Fire Resistance",
+        "+32% to Cold Resistance",
+        "+32% to Lightning Resistance"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "hypothesis_id": "fire",
+      "status": "supported",
+      "comparisons": [
+        {
+          "withCore": {
+            "ChaosResist": 0,
+            "ColdResist": 75,
+            "CombinedDPS": 107.58819658318,
+            "Dex": 7,
+            "FireResist": 75,
+            "Int": 115,
+            "Life": 1124,
+            "LightningResist": 75,
+            "ReqDex": 0,
+            "ReqInt": 103,
+            "ReqStr": 6,
+            "Spirit": 140,
+            "SpiritUnreserved": 10,
+            "Str": 7,
+            "TotalDPS": 107.22291666667,
+            "TotalEHP": 2261.3476425053,
+            "passes": 1,
+            "points": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "without": {
+            "ChaosResist": 0,
+            "ColdResist": 75,
+            "CombinedDPS": 90.746137706065,
+            "Dex": 7,
+            "FireResist": 75,
+            "Int": 115,
+            "Life": 1124,
+            "LightningResist": 75,
+            "ReqDex": 0,
+            "ReqInt": 103,
+            "ReqStr": 6,
+            "Spirit": 140,
+            "SpiritUnreserved": 10,
+            "Str": 7,
+            "TotalDPS": 90.504166666667,
+            "TotalEHP": 2261.3476425053,
+            "passes": 1,
+            "points": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "control_missing": {}
+        }
+      ],
+      "required_conditions": [
+        "baseline",
+        "Archmage 14",
+        "Arctic Armour 8",
+        "Ring 1",
+        "Stormweaver"
+      ],
+      "trace": [
+        {
+          "pieces": 0,
+          "missing": {
+            "Int": 78,
+            "Spirit": 30,
+            "Fire": 100,
+            "Cold": 125,
+            "Lightning": 125
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball",
+            "Your unreserved Spirit is negative"
+          ]
+        },
+        {
+          "pieces": 1,
+          "missing": {
+            "Int": 78,
+            "Fire": 68,
+            "Cold": 93,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball"
+          ]
+        },
+        {
+          "pieces": 2,
+          "missing": {
+            "Int": 48,
+            "Fire": 36,
+            "Cold": 61,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball"
+          ]
+        },
+        {
+          "pieces": 3,
+          "missing": {
+            "Int": 18,
+            "Fire": 36,
+            "Cold": 29,
+            "Lightning": 61
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball"
+          ]
+        },
+        {
+          "pieces": 4,
+          "missing": {
+            "Fire": 4,
+            "Cold": 29,
+            "Lightning": 29
+          },
+          "warnings": []
+        },
+        {
+          "pieces": 5,
+          "missing": {},
+          "warnings": []
+        }
+      ],
+      "reason": "hit_dps_increased"
+    },
+    {
+      "hypothesis_id": "cold",
+      "status": "supported",
+      "comparisons": [
+        {
+          "withCore": {
+            "ChaosResist": 0,
+            "ColdResist": 75,
+            "CombinedDPS": 63.56,
+            "Dex": 7,
+            "FireResist": 75,
+            "Int": 115,
+            "Life": 1151,
+            "LightningResist": 75,
+            "ReqDex": 0,
+            "ReqInt": 103,
+            "ReqStr": 6,
+            "Spirit": 140,
+            "SpiritUnreserved": 10,
+            "Str": 20,
+            "TotalDPS": 63.56,
+            "TotalEHP": 2323.275862069,
+            "passes": 1,
+            "points": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "without": {
+            "ChaosResist": 0,
+            "ColdResist": 75,
+            "CombinedDPS": 52.92,
+            "Dex": 7,
+            "FireResist": 75,
+            "Int": 115,
+            "Life": 1124,
+            "LightningResist": 75,
+            "ReqDex": 0,
+            "ReqInt": 103,
+            "ReqStr": 6,
+            "Spirit": 140,
+            "SpiritUnreserved": 10,
+            "Str": 7,
+            "TotalDPS": 52.92,
+            "TotalEHP": 2271.0239268121,
+            "passes": 1,
+            "points": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "control_missing": {}
+        }
+      ],
+      "required_conditions": [
+        "baseline",
+        "Archmage 14",
+        "Arctic Armour 8",
+        "Ring 1",
+        "Stormweaver"
+      ],
+      "trace": [
+        {
+          "pieces": 0,
+          "missing": {
+            "Int": 78,
+            "Spirit": 30,
+            "Fire": 125,
+            "Cold": 100,
+            "Lightning": 125
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Ice Nova",
+            "Your unreserved Spirit is negative"
+          ]
+        },
+        {
+          "pieces": 1,
+          "missing": {
+            "Int": 78,
+            "Fire": 93,
+            "Cold": 68,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Ice Nova"
+          ]
+        },
+        {
+          "pieces": 2,
+          "missing": {
+            "Int": 48,
+            "Fire": 61,
+            "Cold": 36,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Ice Nova"
+          ]
+        },
+        {
+          "pieces": 3,
+          "missing": {
+            "Int": 18,
+            "Fire": 61,
+            "Cold": 4,
+            "Lightning": 61
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Ice Nova"
+          ]
+        },
+        {
+          "pieces": 4,
+          "missing": {
+            "Fire": 29,
+            "Cold": 4,
+            "Lightning": 29
+          },
+          "warnings": []
+        },
+        {
+          "pieces": 5,
+          "missing": {},
+          "warnings": []
+        }
+      ],
+      "reason": "hit_dps_increased"
+    },
+    {
+      "hypothesis_id": "speed",
+      "status": "supported",
+      "comparisons": [
+        {
+          "withCore": {
+            "ChaosResist": 0,
+            "ColdResist": 75,
+            "CombinedDPS": 88.811642857143,
+            "Dex": 7,
+            "FireResist": 75,
+            "Int": 115,
+            "Life": 1124,
+            "LightningResist": 75,
+            "ReqDex": 0,
+            "ReqInt": 103,
+            "ReqStr": 6,
+            "Spirit": 140,
+            "SpiritUnreserved": 10,
+            "Str": 7,
+            "TotalDPS": 88.811642857143,
+            "TotalEHP": 2261.3476425053,
+            "passes": 1,
+            "points": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "without": {
+            "ChaosResist": 0,
+            "ColdResist": 75,
+            "CombinedDPS": 59.560714285714,
+            "Dex": 7,
+            "FireResist": 75,
+            "Int": 115,
+            "Life": 1124,
+            "LightningResist": 75,
+            "ReqDex": 0,
+            "ReqInt": 103,
+            "ReqStr": 6,
+            "Spirit": 140,
+            "SpiritUnreserved": 10,
+            "Str": 7,
+            "TotalDPS": 59.560714285714,
+            "TotalEHP": 2261.3476425053,
+            "passes": 1,
+            "points": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "control_missing": {}
+        }
+      ],
+      "required_conditions": [
+        "baseline",
+        "Archmage 14",
+        "Arctic Armour 8",
+        "Ring 1",
+        "Stormweaver"
+      ],
+      "trace": [
+        {
+          "pieces": 0,
+          "missing": {
+            "Int": 78,
+            "Spirit": 30,
+            "Fire": 125,
+            "Cold": 125,
+            "Lightning": 125
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Spark",
+            "Your unreserved Spirit is negative"
+          ]
+        },
+        {
+          "pieces": 1,
+          "missing": {
+            "Int": 78,
+            "Fire": 93,
+            "Cold": 93,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Spark"
+          ]
+        },
+        {
+          "pieces": 2,
+          "missing": {
+            "Int": 48,
+            "Fire": 61,
+            "Cold": 61,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Spark"
+          ]
+        },
+        {
+          "pieces": 3,
+          "missing": {
+            "Int": 18,
+            "Fire": 61,
+            "Cold": 29,
+            "Lightning": 61
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Spark"
+          ]
+        },
+        {
+          "pieces": 4,
+          "missing": {
+            "Fire": 29,
+            "Cold": 29,
+            "Lightning": 29
+          },
+          "warnings": []
+        },
+        {
+          "pieces": 5,
+          "missing": {},
+          "warnings": []
+        }
+      ],
+      "reason": "hit_dps_increased"
+    },
+    {
+      "hypothesis_id": "control",
+      "status": "unsupported",
+      "comparisons": [
+        {
+          "withCore": {
+            "ChaosResist": 0,
+            "ColdResist": 75,
+            "CombinedDPS": 59.560714285714,
+            "Dex": 7,
+            "FireResist": 75,
+            "Int": 115,
+            "Life": 1124,
+            "LightningResist": 75,
+            "ReqDex": 0,
+            "ReqInt": 103,
+            "ReqStr": 6,
+            "Spirit": 140,
+            "SpiritUnreserved": 10,
+            "Str": 7,
+            "TotalDPS": 59.560714285714,
+            "TotalEHP": 2261.3476425053,
+            "passes": 1,
+            "points": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "without": {
+            "ChaosResist": 0,
+            "ColdResist": 75,
+            "CombinedDPS": 59.560714285714,
+            "Dex": 7,
+            "FireResist": 75,
+            "Int": 115,
+            "Life": 1124,
+            "LightningResist": 75,
+            "ReqDex": 0,
+            "ReqInt": 103,
+            "ReqStr": 6,
+            "Spirit": 140,
+            "SpiritUnreserved": 10,
+            "Str": 7,
+            "TotalDPS": 59.560714285714,
+            "TotalEHP": 2261.3476425053,
+            "passes": 1,
+            "points": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "control_missing": {}
+        }
+      ],
+      "required_conditions": [
+        "baseline",
+        "Archmage 14",
+        "Arctic Armour 8",
+        "Ring 1",
+        "Stormweaver"
+      ],
+      "trace": [
+        {
+          "pieces": 0,
+          "missing": {
+            "Int": 78,
+            "Spirit": 30,
+            "Fire": 100,
+            "Cold": 125,
+            "Lightning": 125
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Spark",
+            "Your unreserved Spirit is negative"
+          ]
+        },
+        {
+          "pieces": 1,
+          "missing": {
+            "Int": 78,
+            "Fire": 68,
+            "Cold": 93,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Spark"
+          ]
+        },
+        {
+          "pieces": 2,
+          "missing": {
+            "Int": 48,
+            "Fire": 36,
+            "Cold": 61,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Spark"
+          ]
+        },
+        {
+          "pieces": 3,
+          "missing": {
+            "Int": 18,
+            "Fire": 36,
+            "Cold": 29,
+            "Lightning": 61
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Spark"
+          ]
+        },
+        {
+          "pieces": 4,
+          "missing": {
+            "Fire": 4,
+            "Cold": 29,
+            "Lightning": 29
+          },
+          "warnings": []
+        },
+        {
+          "pieces": 5,
+          "missing": {},
+          "warnings": []
+        }
+      ],
+      "reason": "no_hit_dps_gain"
+    },
+    {
+      "hypothesis_id": "high",
+      "status": "inconclusive",
+      "comparisons": [],
+      "required_conditions": [
+        "baseline",
+        "Archmage 14",
+        "Arctic Armour 8",
+        "Ring 1",
+        "Stormweaver"
+      ],
+      "trace": [
+        {
+          "pieces": 0,
+          "missing": {
+            "Int": 132,
+            "Spirit": 30,
+            "Fire": 100,
+            "Cold": 125,
+            "Lightning": 125
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball",
+            "Your unreserved Spirit is negative"
+          ]
+        },
+        {
+          "pieces": 1,
+          "missing": {
+            "Int": 132,
+            "Fire": 68,
+            "Cold": 93,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball"
+          ]
+        },
+        {
+          "pieces": 2,
+          "missing": {
+            "Int": 102,
+            "Fire": 36,
+            "Cold": 61,
+            "Lightning": 93
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball"
+          ]
+        },
+        {
+          "pieces": 3,
+          "missing": {
+            "Int": 72,
+            "Fire": 36,
+            "Cold": 29,
+            "Lightning": 61
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball"
+          ]
+        },
+        {
+          "pieces": 4,
+          "missing": {
+            "Int": 42,
+            "Fire": 4,
+            "Cold": 29,
+            "Lightning": 29
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball"
+          ]
+        },
+        {
+          "pieces": 5,
+          "missing": {
+            "Int": 42
+          },
+          "warnings": [
+            "You do not meet the Intelligence requirement of Fireball"
+          ]
+        }
+      ],
+      "reason": "constraints_unsatisfiable"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "fire",
+      "stats": {
+        "ChaosResist": 0,
+        "ColdResist": 75,
+        "CombinedDPS": 107.58819658318,
+        "Dex": 7,
+        "FireResist": 75,
+        "Int": 115,
+        "Life": 1124,
+        "LightningResist": 75,
+        "ReqDex": 0,
+        "ReqInt": 103,
+        "ReqStr": 6,
+        "Spirit": 140,
+        "SpiritUnreserved": 10,
+        "Str": 7,
+        "TotalDPS": 107.22291666667,
+        "TotalEHP": 2261.3476425053,
+        "passes": 1,
+        "points": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "cold",
+      "stats": {
+        "ChaosResist": 0,
+        "ColdResist": 75,
+        "CombinedDPS": 63.56,
+        "Dex": 7,
+        "FireResist": 75,
+        "Int": 115,
+        "Life": 1151,
+        "LightningResist": 75,
+        "ReqDex": 0,
+        "ReqInt": 103,
+        "ReqStr": 6,
+        "Spirit": 140,
+        "SpiritUnreserved": 10,
+        "Str": 20,
+        "TotalDPS": 63.56,
+        "TotalEHP": 2323.275862069,
+        "passes": 1,
+        "points": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "speed",
+      "stats": {
+        "ChaosResist": 0,
+        "ColdResist": 75,
+        "CombinedDPS": 88.811642857143,
+        "Dex": 7,
+        "FireResist": 75,
+        "Int": 115,
+        "Life": 1124,
+        "LightningResist": 75,
+        "ReqDex": 0,
+        "ReqInt": 103,
+        "ReqStr": 6,
+        "Spirit": 140,
+        "SpiritUnreserved": 10,
+        "Str": 7,
+        "TotalDPS": 88.811642857143,
+        "TotalEHP": 2261.3476425053,
+        "passes": 1,
+        "points": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

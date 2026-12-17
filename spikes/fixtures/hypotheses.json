@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fire",
+    "skill": "Fireball",
+    "unique": "Cracklecreep",
+    "level": 14,
+    "target": 18407,
+    "keystone": false,
+    "ascendancy": "Stormweaver",
+    "interaction": "火ダメージ増加で Fireball の Hit DPS が上がる",
+    "exclude": [
+      "unmet_requirements",
+      "negative_spirit",
+      "elemental_resist_below_75",
+      "engine_warning"
+    ]
+  },
+  {
+    "id": "cold",
+    "skill": "Ice Nova",
+    "unique": "Polcirkeln",
+    "level": 14,
+    "target": 9485,
+    "keystone": false,
+    "ascendancy": "Stormweaver",
+    "interaction": "冷気ダメージと追加マナを持つ指輪で Ice Nova の Hit DPS が上がる",
+    "exclude": [
+      "unmet_requirements",
+      "negative_spirit",
+      "elemental_resist_below_75",
+      "engine_warning"
+    ]
+  },
+  {
+    "id": "speed",
+    "skill": "Spark",
+    "unique": "Snakepit",
+    "level": 14,
+    "target": 18407,
+    "keystone": false,
+    "ascendancy": "Stormweaver",
+    "interaction": "詠唱速度とスペルダメージで Spark の Hit DPS が上がる",
+    "exclude": [
+      "unmet_requirements",
+      "negative_spirit",
+      "elemental_resist_below_75",
+      "engine_warning"
+    ]
+  },
+  {
+    "id": "control",
+    "skill": "Spark",
+    "unique": "Cracklecreep",
+    "level": 14,
+    "target": 18407,
+    "keystone": false,
+    "ascendancy": "Stormweaver",
+    "interaction": "火ダメージ増加だけで Spark の Hit DPS も上がるという負の対照",
+    "exclude": [
+      "unmet_requirements",
+      "negative_spirit",
+      "elemental_resist_below_75",
+      "engine_warning"
+    ]
+  },
+  {
+    "id": "high",
+    "skill": "Fireball",
+    "unique": "Cracklecreep",
+    "level": 20,
+    "target": 18407,
+    "keystone": false,
+    "ascendancy": "Stormweaver",
+    "interaction": "高レベル Fireball でも同じ装備で要求を満たし Hit DPS が上がる",
+    "exclude": [
+      "unmet_requirements",
+      "negative_spirit",
+      "elemental_resist_below_75",
+      "engine_warning"
+    ]
+  }
+]

@@ -34,7 +34,14 @@ end
 local function calculate(q)
     if q.op == "export" then return dofile(root.."export.lua")(known,q.text) end
     if q.op == "index" then return dofile(root.."index.lua") end
-    if q.op == "load" then
+    if q.op == "construct" then
+        local xml = dofile(root.."construct.lua")(q)
+        local r = stats()
+        r.xml = xml
+        r.passes = build.outputRevision
+        r.warnings = build.controls.warnings.lines
+        return r
+    elseif q.op == "load" then
         loadBuildFromXML(q.xml or known,"Phase0")
     elseif q.op == "edit" then
         local s = build.spec
@@ -50,6 +57,7 @@ local function calculate(q)
         runCallback("OnFrame")
     else error("unknown op") end
     local r = stats()
+    if q.final then r.passes=build.outputRevision; r.warnings=build.controls.warnings.lines end
     if q.save then r.xml = build:SaveDB("code") end
     return r
 end
@@ -63,4 +71,3 @@ for line in io.lines() do
     local ok, result = xpcall(function() return calculate(assert(json.decode(line))) end,debug.traceback)
     send(ok and result or {error=result})
 end
-
