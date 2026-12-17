@@ -138,7 +138,82 @@ const job = {
   objective: z.enum(['CombinedDPS', 'TotalEHP', 'Speed']).optional(),
 }
 const jobId = { job_id: name }
+const source = z.enum(['unique', 'passive', 'skill', 'ascendancy', 'keystone'])
+const role = z.enum(['generator', 'consumer', 'trigger', 'frequency', 'related'])
+const comparison = z.strictObject({
+  label: name,
+  kind: z.enum(['unique', 'keystone', 'charge', 'buff', 'trigger', 'weapon', 'skill']),
+  with: change.optional(),
+  without: change,
+  metric: z
+    .enum(['CombinedDPS', 'TotalEHP', 'Speed', 'ManaRegenRecovery', 'SpiritUnreserved'])
+    .optional(),
+})
+const hypothesis = z.strictObject({
+  hypothesis_id: name,
+  interaction: name,
+  required_conditions: z.array(name).max(20),
+  comparisons: z.array(comparison).min(1).max(12),
+})
+const seed = z.strictObject({ candidate: change.optional(), hypothesis: hypothesis.optional() })
+const count = z.int().min(0).max(100)
+const constraints = z.strictObject({
+  min_resist: z.number().optional(),
+  min_dps: z.number().nonnegative().optional(),
+  min_ehp: z.number().nonnegative().optional(),
+  mapping_buttons: count.optional(),
+  boss_buttons: count.optional(),
+  count_movement: z.boolean().optional(),
+  boss_only_groups: z.array(id).optional(),
+  combo_actions: count.optional(),
+  required_uniques: z.array(name).optional(),
+  excluded_keystones: z.array(id).optional(),
+})
 export const schemas = {
+  build_search_mechanics: z.strictObject({
+    mechanic: name,
+    role: role.optional(),
+    sources: z.array(source).optional(),
+    limit: id.max(100).optional(),
+    offset: z.int().nonnegative().optional(),
+  }),
+  build_find_synergies: z.strictObject({
+    source,
+    id: z.union([name, id]),
+    mechanic: name.optional(),
+    limit: id.max(50).optional(),
+  }),
+  build_test_hypothesis: z.strictObject({ ...job, hypothesis, candidate: change.optional() }),
+  build_generate_start: z.strictObject({
+    ...job,
+    continue_from: name.optional(),
+    profile: z.enum(['one_button', 'eccentric']),
+    constraints: constraints.optional(),
+    seeds: z.array(seed).max(20).optional(),
+    repair_gear: z.array(gear).max(20).optional(),
+    rounds: id.max(5).optional(),
+    diversity: z
+      .strictObject({
+        target_concepts: id.max(20),
+        max_per_concept: id.max(10),
+        min_concept_distance: z.number().min(0).max(1),
+      })
+      .optional(),
+    random: z
+      .strictObject({
+        seed: z.int().min(0).max(4294967295),
+        uniques: z
+          .array(z.strictObject({ slot: name, name }))
+          .min(1)
+          .optional(),
+        keystones: z.array(id).min(1).optional(),
+        attributes: z
+          .array(z.strictObject({ id, attribute: attr }))
+          .min(1)
+          .optional(),
+      })
+      .optional(),
+  }),
   build_eval_neighbors: z.strictObject({
     ...job,
     mode: z.enum(['frontier', 'path', 'both']),
@@ -254,6 +329,7 @@ export type EngineResult = {
       base: string
       name: string
       rarity: string
+      active: boolean
       valid: boolean
       variant?: number
       unsupported: string[]

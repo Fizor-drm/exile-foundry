@@ -159,8 +159,8 @@ export function metrics(r: EngineResult) {
     },
     speed: { actions_per_second: s.Speed, movement_modifier: s.MovementSpeedMod },
     price: null,
-    operations: null,
-    eccentricity: null,
+    operations: null as number | null,
+    eccentricity: null as Record<string, unknown> | null,
     source: 'PoB2 calcsTab.mainOutput',
   }
 }

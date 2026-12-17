@@ -1,3 +1,4 @@
+import { concept } from './profiles.ts'
 import { createHash } from 'node:crypto'
 import {
   defaults,
@@ -13,12 +14,19 @@ import { apply } from './editor.ts'
 import { write } from './codec.ts'
 import { metrics, validate } from './validation.ts'
 
+type JobName =
+  | 'build_generate_start'
+  | 'build_test_hypothesis'
+  | 'build_eval_neighbors'
+  | 'build_eval_uniques'
+  | 'build_compare'
+  | 'build_search_start'
 export type Task = {
-  [K in 'build_eval_neighbors' | 'build_eval_uniques' | 'build_compare' | 'build_search_start']: {
+  [K in JobName]: {
     tool: K
     args: Input<K>
   }
-}['build_eval_neighbors' | 'build_eval_uniques' | 'build_compare' | 'build_search_start']
+}[JobName]
 export type SearchWorker = Calculator & { abort(): void }
 function hash(value: unknown) {
   return createHash('sha256')
@@ -46,21 +54,13 @@ export function evaluationKey(b: BuildState, commit: string, dataVersion = commi
 export function searchStateKey(key: string, limits: unknown) {
   return hash(['state', key, limits])
 }
-export function conceptKey(b: BuildState, index: Index) {
-  return hash([
-    'concept',
-    b.class,
-    b.ascendancy,
-    b.groups[b.main - 1]?.gems.filter((g) => !index.gem(g.name).support).map((g) => g.name),
-    Object.values(b.gear)
-      .filter((g) => /Rarity: UNIQUE/i.test(g.raw))
-      .map((g) => g.raw.split(/\r?\n/)[1])
-      .sort(),
-    b.tree
-      .filter((n) => index.nodes.get(n.id)?.type === 'Keystone')
-      .map((n) => n.id)
-      .sort(),
-  ])
+export function conceptKey(
+  b: BuildState,
+  index: Index,
+  r: EngineResult,
+  c?: Input<'build_generate_start'>['constraints'],
+) {
+  return hash(['concept', concept(b, index, r, c)])
 }
 export class Cache {
   private ttl: number
@@ -104,7 +104,7 @@ export function summarize(
     delta,
     issues: t.audit.issues,
     unsupported_mechanics: t.audit.unsupported_mechanics,
-    concept_key: conceptKey(t.state, index),
+    concept_key: conceptKey(t.state, index, t.result),
     details,
     gear_assumptions: Object.fromEntries(
       Object.entries(t.state.gear).map(([k, g]) => [
@@ -129,7 +129,7 @@ export class Evaluation {
   completed = 0
   visits = 0
   cache_hits = 0
-  reason: 'evaluation_budget' | 'time_budget' | null = null
+  reason: 'evaluation_budget' | 'time_budget' | 'round_budget' | null = null
   cancelled = false
   rows: Row[] = []
   rejected: unknown[] = []
@@ -168,25 +168,32 @@ export class Evaluation {
     if (this.reason) throw new Halt()
   }
   // Rebuild the preset. Caller-supplied source labels alone cannot establish a buff.
-  prepare(patch: Change) {
-    const state = structuredClone(this.source)
+  prepare(patch: Change, comparisonBase?: BuildState) {
+    const state = structuredClone(comparisonBase ?? this.source)
     const scenario = this.source.scenario === 'user_defined' ? 'baseline' : this.source.scenario
-    const candidate: Change = {
-      ...structuredClone(patch),
-      config: { reset: true, scenario, conditions: [] },
-    }
+    const candidate: Change = comparisonBase
+      ? structuredClone(patch)
+      : {
+          ...structuredClone(patch),
+          config: { reset: true, scenario, conditions: [] },
+        }
     apply(state, this.index, candidate)
     return { candidate, state, key: evaluationKey(state, this.index.db.commit) }
   }
-  async trial(patch: Change, label: unknown, final = false): Promise<Trial | undefined> {
+  async trial(
+    patch: Change,
+    label: unknown,
+    final = false,
+    comparisonBase?: BuildState,
+  ): Promise<Trial | undefined> {
     this.guard()
     this.visits++
-    if (patch.config?.conditions.length) {
+    if (!comparisonBase && patch.config?.conditions.length) {
       const omitted = (this.details.excluded_candidate_conditions ??= []) as unknown[]
       omitted.push({ label, conditions: patch.config.conditions })
     }
     try {
-      const { candidate, state, key } = this.prepare(patch)
+      const { candidate, state, key } = this.prepare(patch, comparisonBase)
       let result = final ? undefined : this.cache.get(key)
       if (result) this.cache_hits++
       else {
@@ -218,7 +225,11 @@ export class Evaluation {
         result,
         this.index,
         final ? 'final' : 'search',
-        this.task.tool === 'build_search_start' ? this.task.args.limits : {},
+        this.task.tool === 'build_search_start'
+          ? this.task.args.limits
+          : this.task.tool === 'build_generate_start'
+            ? this.task.args.constraints
+            : {},
       )
       return { candidate, state, key, result, audit }
     } catch (e) {

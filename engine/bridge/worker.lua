@@ -58,7 +58,7 @@ local function calculate(q)
         points={s:CountAllocNodes()},weaponSets=build.calcsTab.mainEnv.modDB:Flag(nil,"AdditionalWeaponSet") and 3 or 2,
         extra=o.ExtraPoints or 0,converted=o.PassivePointsToWeaponSetPoints or 0,
         maxQuests=build.maxWeaponSets,gear={},gemLevels={},nodes={}}
-    for key in ("TotalDPS CombinedDPS TotalEHP Life Mana Armour Evasion LifePerSecondCost EnergyShield Spirit SpiritUnreserved SpiritReserved FireResist ColdResist LightningResist ChaosResist Str Dex Int Speed MovementSpeedMod PhysicalMaximumHitTaken ManaRegenRecovery ManaPerSecondCost"):gmatch("%S+") do
+    for key in ("TotalDPS CombinedDPS TotalEHP Life Mana Armour Evasion EvadeChance PhysicalDamageReduction LifePerSecondCost RageCost ESPerSecondCost EnergyShield Spirit SpiritUnreserved SpiritReserved FireResist ColdResist LightningResist ChaosResist Str Dex Int Speed MovementSpeedMod PhysicalMaximumHitTaken ManaRegenRecovery ManaPerSecondCost"):gmatch("%S+") do
         local v=o[key]
         r.stats[key]=type(v)=="number" and math.abs(v)<math.huge and v or json.null
     end
@@ -69,6 +69,8 @@ local function calculate(q)
         table.insert(r.nodes,{id=id,set=n.allocMode or 0,attribute=n.isAttribute and n.dn or nil})
     end
     local tab=build.itemsTab
+    local active={}
+    for _,item in pairs(build.calcsTab.mainEnv.player.itemList) do active[item]=true end
     for name,slot in pairs(tab.slots) do
         local item=tab.items[slot.selItemId]
         if item then
@@ -76,7 +78,7 @@ local function calculate(q)
             for _,line in ipairs(item.explicitModLines or {}) do
                 if line.extra and item:CheckModLineVariant(line) then table.insert(unknown,line.line) end
             end
-            r.gear[name]={unsupported=unknown,variant=item.variant,name=item.name,rarity=item.rarity,level=item.requirements.level,
+            r.gear[name]={active=not not active[item],unsupported=unknown,variant=item.variant,name=item.name,rarity=item.rarity,level=item.requirements.level,
                 valid=not not (item.base and tab:IsItemValidForSlot(item,name)),base=item.base and item.base.name}
         end
     end
