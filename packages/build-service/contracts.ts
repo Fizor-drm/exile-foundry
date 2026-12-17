@@ -38,6 +38,7 @@ export type Fault = {
   code: string
   message: string
   hint: string
+  retry_after?: number | null
   context?: unknown
   candidates?: string[]
 }
@@ -83,13 +84,26 @@ const group = z.strictObject({
 const piece = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('unique'),
+    inventory_id: name.optional(),
+    definition_hash: name.optional(),
     origin: z.enum(['bundled', 'manual']).optional(),
     name,
     roll: z.number().min(0).max(100).optional(),
     variant: name.optional(),
   }),
-  z.strictObject({ kind: z.literal('manual'), text: z.string().min(1).max(32000) }),
-  z.strictObject({ kind: z.literal('template'), base: name, mods: z.array(name).max(30) }),
+  z.strictObject({
+    kind: z.literal('manual'),
+    inventory_id: name.optional(),
+    template_id: name.optional(),
+    text: z.string().min(1).max(32000),
+  }),
+  z.strictObject({
+    kind: z.literal('template'),
+    template_id: name.optional(),
+    inventory_id: name.optional(),
+    base: name,
+    mods: z.array(name).max(30),
+  }),
   z.strictObject({ kind: z.literal('empty') }),
 ])
 const gear = z.record(name, piece)
@@ -172,7 +186,23 @@ const constraints = z.strictObject({
   required_uniques: z.array(name).optional(),
   excluded_keystones: z.array(id).optional(),
 })
+const target = { item: name, kind: z.enum(['unique', 'template']).optional() }
+const definition = z.strictObject({
+  text: z.string().min(1).max(32000),
+  roll_policy: z.enum(['fixed', 'median']).optional(),
+})
 export const schemas = {
+  build_replace_unique: definition.extend({ name }),
+  build_unique_history: z.strictObject({ name }),
+  build_price_register: z.strictObject({
+    ...target,
+    amount: z.number().positive(),
+    currency: name,
+    source: name,
+    samples: id,
+    registered_at: z.iso.datetime({ offset: true }).optional(),
+  }),
+  build_exchange_next: z.strictObject({}),
   build_search_mechanics: z.strictObject({
     mechanic: name,
     role: role.optional(),
@@ -257,13 +287,10 @@ export const schemas = {
     limit: id.max(100).optional(),
     offset: z.int().nonnegative().optional(),
   }),
-  build_define_unique: z.strictObject({
-    text: z.string().min(1).max(32000),
-    roll_policy: z.enum(['fixed', 'median']).optional(),
-  }),
+  build_define_unique: definition,
   build_unique_info: z.strictObject({ name, origin: z.enum(['bundled', 'manual']).optional() }),
   build_market_capability: z.strictObject({}),
-  build_price_check: z.strictObject({ item: name }),
+  build_price_check: z.strictObject({ ...target, currency: name.optional(), league: name.optional() }),
   build_create: z.strictObject({
     ...version,
     class: name,
@@ -289,6 +316,9 @@ export type Input<K extends Tool> = z.infer<(typeof schemas)[K]>
 export type Change = z.infer<typeof change>
 export type Allocation = z.infer<typeof allocation> & { set: number; auto?: boolean }
 export type Gear = {
+  inventory_id?: string
+  template_id?: string
+  unique_name?: string
   definition?: string
   roll_policy?: 'fixed' | 'median'
   grants?: { name: string; level: number | null }[]
@@ -373,9 +403,9 @@ export type Envelope = {
     roll_policy: string
     slots: Record<string, Pick<Gear, 'source' | 'roll' | 'variant' | 'definition' | 'roll_policy'>>
   }
-  price: null
-  price_source: null
-  prices_as_of: null
+  price: number | null
+  price_source: string | null
+  prices_as_of: string | null
 }
 export type Reply = { provenance: Envelope; reference?: Reference } & (
   { ok: true; data: unknown } | { ok: false; error: Fault }

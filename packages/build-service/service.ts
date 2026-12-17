@@ -1,4 +1,5 @@
 import { resolveManual } from '../data-index/manual.ts'
+import { PriceBook } from './market.ts'
 import { Jobs } from './jobs.ts'
 import type { SearchWorker } from './evaluation.ts'
 import { randomUUID } from 'node:crypto'
@@ -34,10 +35,18 @@ export class Service {
   private worker: Calculator
   private market: MarketCapability
   private jobs?: Jobs
+  private book: PriceBook
   shutdown() {
     this.jobs?.shutdown()
   }
-  constructor(index: Index, worker: Calculator, market: MarketCapability, search?: SearchWorker) {
+  constructor(
+    index: Index,
+    worker: Calculator,
+    market: MarketCapability,
+    search?: SearchWorker,
+    book = new PriceBook(),
+  ) {
+    this.book = book
     if (search) this.jobs = new Jobs(index, search)
     this.index = index
     this.worker = worker
@@ -93,9 +102,18 @@ export class Service {
       }
       const result = await this.execute(cmd, doc)
       const view = result.doc ?? doc
+      const provenance = this.envelope(view?.state)
+      if (tool === 'build_price_register' || tool === 'build_price_check') {
+        const q = result.data as NonNullable<ReturnType<ReturnType<PriceBook['snapshot']>['quote']>>
+        Object.assign(provenance, {
+          price: q.price,
+          price_source: q.source,
+          prices_as_of: q.registered_at,
+        })
+      }
       return structuredClone({
         ok: true,
-        provenance: this.envelope(view?.state),
+        provenance,
         reference: view?.reference,
         data: result.data,
       })
@@ -141,6 +159,12 @@ export class Service {
         return this.jobs.read(args.job_id, tool, tool === 'job_result' && args.partial)
       case 'build_search':
         return { data: index.search(args) }
+      case 'build_replace_unique': {
+        const { name, ...definition } = args
+        return { data: index.manual.define(definition, index, true, name) }
+      }
+      case 'build_unique_history':
+        return { data: index.manual.history(args.name) }
       case 'build_define_unique': {
         const item = index.manual.define(args, index)
         return {
@@ -156,14 +180,22 @@ export class Service {
       }
       case 'build_market_capability':
         return { data: this.market }
-      case 'build_price_check':
+      case 'build_exchange_next':
+        check(this.market.currency_exchange, 'market_unavailable', 'Currency Exchange disabled')
+        return { data: await this.book.advance() }
+      case 'build_price_register':
+        return { data: this.book.register(args) }
+      case 'build_price_check': {
+        const quote = this.book.snapshot().quote(args)
+        if (quote) return { data: quote }
         throw new Failure(
           'market_unavailable',
           'Equipment prices unavailable',
           { price: null },
           [],
-          'Use a template or manually supplied item',
+          'Register a price with build_price_register',
         )
+      }
       case 'build_snapshot_create': {
         const snapshot_id = randomUUID()
         this.snapshots.set(snapshot_id, { ...doc!, name: args.name, snapshot_id })

@@ -167,15 +167,21 @@ function applyGear(b: BuildState, index: Index, gear: Input<'build_set_gear'>['g
       delete b.gear[slot]
       continue
     }
+    const inventory_id = v.inventory_id
     if (v.kind === 'unique') {
       const manual = resolveManual(index, v.name, v.origin)
+      check(
+        !v.definition_hash || manual?.definition_hash === v.definition_hash,
+        'definition_conflict',
+        v.name,
+      )
       if (manual) {
         check(
           v.variant === undefined && (v.roll === undefined || v.roll === manual.roll),
           'invalid_item',
           'Manual rolls are literal. Supply a new item text for different values.',
         )
-        b.gear[slot] = { ...manual, definition: manual.id }
+        b.gear[slot] = { ...manual, definition: manual.id, inventory_id, unique_name: manual.name }
         continue
       }
       const u = index.unique(v.name)
@@ -213,11 +219,19 @@ function applyGear(b: BuildState, index: Index, gear: Input<'build_set_gear'>['g
               : line,
           )
           .join('\n')
-      b.gear[slot] = { raw, source: 'template', roll, variant, variantIndex }
+      b.gear[slot] = {
+        raw,
+        source: 'template',
+        roll,
+        variant,
+        variantIndex,
+        inventory_id,
+        unique_name: u.name,
+      }
     } else {
       if (v.kind === 'manual' && /^Rarity: Unique\r?$/im.test(v.text.trim())) {
         const manual = parseUnique({ text: v.text }, index)
-        b.gear[slot] = { ...manual, definition: manual.id }
+        b.gear[slot] = { ...manual, definition: manual.id, inventory_id, unique_name: manual.name }
         continue
       }
       if (v.kind === 'template')
@@ -227,7 +241,13 @@ function applyGear(b: BuildState, index: Index, gear: Input<'build_set_gear'>['g
           ? v.text.trim()
           : ['Rarity: RARE', 'Template Ward', v.base, ...v.mods].join('\n')
       check(/^(Item Class: [^\n]+\n)?Rarity: Rare\r?\n/i.test(raw), 'invalid_item', slot)
-      b.gear[slot] = { raw, source: v.kind === 'manual' ? 'user_provided' : 'template', roll: null }
+      b.gear[slot] = {
+        raw,
+        inventory_id,
+        template_id: v.template_id,
+        source: v.kind === 'manual' ? 'user_provided' : 'template',
+        roll: null,
+      }
     }
   }
 }

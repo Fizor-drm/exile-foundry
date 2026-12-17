@@ -9,6 +9,7 @@ import { resolve } from 'node:path'
 import { z } from 'zod'
 import { Pool, root, lock } from '../engine-adapter/pool.ts'
 import { catalog } from '../data-index/index.ts'
+import { PriceBook } from '../build-service/market.ts'
 import { Service } from '../build-service/service.ts'
 import { market, schemas, type Tool as Name } from '../build-service/contracts.ts'
 const descriptions: Record<Name, string> = {
@@ -31,6 +32,12 @@ const descriptions: Record<Name, string> = {
   job_result: 'Read results or request partial results while running.',
   job_cancel: 'Discard the running job and interrupt its search worker.',
   build_search: 'Search pinned PoB2 by name or ID. Empty query lists a page.',
+  build_price_register:
+    'Register or overwrite a local quote by unique name or template ID. Include source, sample count and original observation timestamp.',
+  build_exchange_next:
+    'Explicitly fetch one official PoE2 Currency Exchange history page, starting at the first hour. No automatic retries.',
+  build_replace_unique: 'Replace an existing named manual definition and retain history.',
+  build_unique_history: 'Read timestamped manual definition replacements.',
   build_define_unique:
     'Save English unique item text for reuse by name. Fixed values are literal, median is a supplied assumption. Bundled definitions take precedence unless origin is manual.',
   build_unique_info:
@@ -74,7 +81,13 @@ try {
     pool.interactive.request({ op: 'index' }, 60000),
   )
   index.manual.load(resolve(root, '.local/manual-uniques.json'), index)
-  const service = new Service(index, pool.interactive, market, pool.search)
+  const service = new Service(
+    index,
+    pool.interactive,
+    market,
+    pool.search,
+    new PriceBook(resolve(root, '.local/price-book.json')),
+  )
   server.onclose = () => {
     service.shutdown()
     void close()

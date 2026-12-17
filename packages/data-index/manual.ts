@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
-import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import { createHash, randomUUID } from 'node:crypto'
 import { check, schemas, type Input, type Gear } from '../build-service/contracts.ts'
 import type { Index } from './index.ts'
 
@@ -49,6 +50,9 @@ export function parseUnique(input: Definition, index: Index) {
   )
   const roll_policy = input.roll_policy ?? 'fixed'
   return {
+    definition_hash: createHash('sha256')
+      .update(JSON.stringify([raw, roll_policy]))
+      .digest('hex'),
     id: 'manual:' + name,
     name,
     base,
@@ -62,31 +66,53 @@ export function parseUnique(input: Definition, index: Index) {
     price_source: null,
   }
 }
+const event = z.strictObject({
+  name: z.string(),
+  changed_at: z.iso.datetime(),
+  before: schemas.build_define_unique,
+  after: schemas.build_define_unique,
+})
 export class ManualStore {
+  private changes: z.infer<typeof event>[] = []
+  history(name: string) {
+    return this.changes.filter((c) => c.name === name)
+  }
   private path?: string
   private rows = new Map<string, Definition>()
   private items = new Map<string, ReturnType<typeof parseUnique>>()
   load(path: string, index: Index) {
     this.path = path
     if (!existsSync(path)) return
-    for (const v of schemas.build_define_unique.array().parse(JSON.parse(readFileSync(path, 'utf8'))))
+    const data = JSON.parse(readFileSync(path, 'utf8'))
+    this.changes = Array.isArray(data) ? [] : event.array().parse(data.history)
+    for (const v of schemas.build_define_unique.array().parse(Array.isArray(data) ? data : data.current))
       this.define(v, index, false)
   }
-  define(input: Definition, index: Index, save = true) {
+  define(input: Definition, index: Index, save = true, replace?: string) {
     const item = parseUnique(input, index)
     const old = this.items.get(item.name)
-    check(
-      !old || (old.raw === item.raw && old.roll_policy === item.roll_policy),
-      'definition_conflict',
-      item.name,
-    )
-    if (old) return old
+    if (replace) check(old && item.name === replace, 'unknown_unique', replace)
+    if (old?.definition_hash === item.definition_hash) return old
+    check(!old || replace, 'definition_conflict', item.name)
+    const history = old
+      ? [
+          ...this.changes,
+          {
+            name: item.name,
+            changed_at: new Date().toISOString(),
+            before: this.rows.get(item.name)!,
+            after: input,
+          },
+        ]
+      : this.changes
+    const current = new Map(this.rows).set(item.name, input)
     if (save && this.path) {
       const temp = this.path + '.' + randomUUID()
-      writeFileSync(temp, JSON.stringify([...this.rows.values(), input], null, 2))
+      writeFileSync(temp, JSON.stringify({ current: [...current.values()], history }, null, 2))
       renameSync(temp, this.path)
     }
-    this.rows.set(item.name, input)
+    this.rows = current
+    this.changes = history
     this.items.set(item.name, item)
     return item
   }
