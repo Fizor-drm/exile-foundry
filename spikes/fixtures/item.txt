@@ -1,0 +1,9 @@
+Item Class: Rings
+Rarity: Rare
+Test Loop
+Ruby Ring
+--------
+Item Level: 75
+--------
++30 to Intelligence
++30% to Cold Resistance

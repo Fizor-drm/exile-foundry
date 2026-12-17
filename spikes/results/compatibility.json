@@ -1,0 +1,69 @@
+{
+  "patch": "1.0",
+  "league": null,
+  "pob_version": "3d6df1a6600976d50131baa5698e606f31e51db5",
+  "config_scenario": "baseline",
+  "gear_assumptions": "template",
+  "after": 3,
+  "before": 2,
+  "manual": {
+    "base": "Ruby Ring",
+    "mods": 2,
+    "rarity": "RARE"
+  },
+  "points": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    0,
+    1
+  ],
+  "export_format": "build",
+  "lossy": true,
+  "omitted_features": [
+    "rare_item_modifiers",
+    "combat_config",
+    "calculated_stats",
+    "character_level",
+    "attribute_overrides",
+    "gem_level_quality_structured",
+    "main_skill_selection"
+  ],
+  "unsupported": [
+    "meta_gems",
+    "unique_rolls_and_variants",
+    "rare_item_modifiers",
+    "combat_config",
+    "calculated_stats",
+    "weapon_set_3",
+    "attribute_overrides",
+    "gem_level_quality_structured"
+  ],
+  "compatibility_warnings": [
+    "game_acceptance_unverified"
+  ],
+  "filtered": {
+    "omitted_features": [
+      "weapon_set_3"
+    ],
+    "rejected": [
+      {
+        "id": "armour_and_evasion2",
+        "weapon_set": 3
+      }
+    ],
+    "compatibility_warnings": [
+      "incomplete_tree"
+    ]
+  },
+  "market": {
+    "price_estimates": false,
+    "live_listings": false,
+    "currency_exchange": true,
+    "manual_item_import": true
+  },
+  "price": null,
+  "price_check": "market_unavailable"
+}

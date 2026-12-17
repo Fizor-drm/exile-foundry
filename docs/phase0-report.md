@@ -43,3 +43,39 @@ TypeScript / Node 継続を推奨。Interactive 常駐1、Search は必要時1�
 - 数値幅の括弧を検出した行は429件、Variant 宣言あり222件。例は Blackflame の (7-13)、Variant: Pre 0.5.0 / Current、{variant:1} / {variant:2}。原文も保持。Special/Generated.lua の8件（Against the Darkness 等）は変数 mod の組合せ未評価、探索対象外。
 - 10クラス、27アセンション、data.gems 1243件（サポート等含む）、5422ノード、隣接リスト延べ11390、isAttribute 305件。副は alternate_ascendancies がなく null。PassiveSpec:SelectSecondaryAscendClass も早期 return。副の実配分は未検証。
 - CountAllocNodes の順は総使用、アセンション、副、ソケット、セット1/2/3。既知入力 [2,0,0,0,0,0,0]。Modules/Build.lua の通常消費は総使用から（セット合計−最大セット）を引く。進行・クエスト報酬に応じた上限は別途必要。
+
+## 0B　外部依存（§12-29、31）
+
+`node spikes/export.ts` で固定フィクスチャ専用の出力と照合を行う。結果は spikes/results/compatibility.json と同ディレクトリの3ファイル。すべての公式文書は2026-12-17 JST確認。ゲームへの操作・書込、外部市場APIの試行は実施していない。
+
+### .build
+
+[GGG Build Planner](https://www.pathofexile.com/developer/docs/game#buildplanner) Version 1 Experimental の単一 JSON。Modules/BuildExportPoE2.lua の BuildTable に specIndex / skillSetId / itemSetId を明示する。省略すると空の配列になった。known.build は Sorceress1、パッシブ4件、Fireball、Ring1。ゲーム内 ID の受理は未確認。
+
+- 既知入力の omitted_features はレア mod、戦闘 Config、計算結果、キャラレベル、属性 override の独立情報、ジェムレベル・品質の構造化情報、メイン指定。mod と Level 3 は additional_text に残る。intelligence11 のように選択が ID に反映される場合も、PoB の override と自動選択履歴を独立して保持できない。
+- 形式上の非対応は別に unsupported で記録。Meta Gem、ユニークのロール・バリアント（専用欄は unique_name のみ）、第3セットも含む。完全再現には PoB XML を添付する。これは固定入力の監査であり任意 XML の差分検出器ではない。
+
+TreeData/1_0/tree.lua の Duelist → Master at Arms → Manifold Master（50042）。ModParser の AdditionalWeaponSet フラグを Classes/ItemsTab.lua:GetWeaponSetCount が参照。実配分で2→3、CountAllocNodes は [1,2,0,0,0,0,1]。既存データでセット3選択中も3を返すため、表示だけで解放を判定できない。buildPassives が allocMode を直接出すため armour_and_evasion2 が weapon_set=3 になり、公式0〜2を逸脱した。
+
+|方式|判断|
+|---|---|
+|共通0または1/2に変換|配分とポイントの意味が変わる。ユーザーが選び再計算できる場合だけ検討|
+|3を維持し警告|比較実験専用。ファイル全体が拒否される可能性も未確認|
+|除外し欠落警告|既定案。該当IDを返し、後続の孤立と予算を再確認。保証できなければガイド出力を停止|
+
+Fizor の実機確認手順（任意の手動確認）
+
+1. Windows の Documents/My Games/Path of Exile 2/BuildPlanner に既存ファイルを上書きせず known.build を単独で追加。ゲーム版、一覧表示、ツリー、Fireball の案内、Ring1 の注記とエラーを記録。
+2. 同じ条件で set3-filtered.build、次に仕様外の set3-experimental.build を1件ずつ入れ替える。Master at Arms で解放前後を比較。全体拒否、該当ノード無視、共通や別セットへの変換、第3専用の区別、ポイントと再読込後の表示を記録。両方が失敗した場合は3が原因と断定しない。
+3. テスト用ファイルだけを取り除き元に戻す。受理されても文書の上限変更までは既定で3を出さない。
+
+### MarketCapability
+
+|能力|可否|根拠と範囲|
+|---|---|---|
+|price_estimates|false|[API Reference](https://www.pathofexile.com/developer/docs/reference) と [Data Exports](https://www.pathofexile.com/developer/docs/data#data2) に PoE2 装備の価格経路なし。追加公開はパッシブツリー|
+|live_listings|false|[Public Stashes](https://www.pathofexile.com/developer/docs/reference#publicstashes) は PoE1 限定。PoE2 装備の公開検索経路なし|
+|currency_exchange|true|[Currency Exchange](https://www.pathofexile.com/developer/docs/reference#currencyexchange) は public、realm poe2 対応。リーグ別の通貨ペアの時間集計履歴のみ。文書上の能力で疎通未試験|
+|manual_item_import|true|[Developer Guidelines](https://www.pathofexile.com/developer/docs/index) の手動入力範囲。利用者が明示提供するテキストのみ想定。fixtures/item.txt の合成例を PoB Item が Rare / Ruby Ring / 2 mods と解析。実物や在庫の証明にはならない|
+
+同 index に新規アプリ受付停止と文書外の逆解析禁止が明記されている。クリップボード監視なし。価格は null、見積・在庫・予算保証は market_unavailable。通貨履歴を装備価格に流用しない。0C は市場経路を呼ばずテンプレートだけで完結する。

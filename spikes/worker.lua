@@ -32,6 +32,7 @@ local function stats()
 end
 
 local function calculate(q)
+    if q.op == "export" then return dofile(root.."export.lua")(known,q.text) end
     if q.op == "index" then return dofile(root.."index.lua") end
     if q.op == "load" then
         loadBuildFromXML(q.xml or known,"Phase0")
@@ -62,3 +63,4 @@ for line in io.lines() do
     local ok, result = xpcall(function() return calculate(assert(json.decode(line))) end,debug.traceback)
     send(ok and result or {error=result})
 end
+

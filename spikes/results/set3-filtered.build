@@ -1,0 +1,24 @@
+{
+  "ascendancy": "Duelist1",
+  "inventory_slots": [],
+  "name": "Phase0-filtered",
+  "passives": [
+    {
+      "id": "AscendancyDuelist1Style1Choice1Small3",
+      "weapon_set": 0
+    },
+    {
+      "id": "duelist597",
+      "weapon_set": 0
+    },
+    {
+      "id": "AscendancyDuelist1ThreeWeaponSetsNode_",
+      "weapon_set": 0
+    },
+    {
+      "id": "AscendancyDuelist1Start",
+      "weapon_set": 0
+    }
+  ],
+  "skills": []
+}

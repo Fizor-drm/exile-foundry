@@ -1,0 +1,35 @@
+{
+  "ascendancy": "Sorceress1",
+  "inventory_slots": [
+    {
+      "additional_text": "<rgb(255, 255, 119)>{<b>{Test Loop\nRuby Ring}}\n\n<rgb(136, 136, 255)>{+30 to Intelligence}\n<rgb(136, 136, 255)>{+30% to Cold Resistance}",
+      "inventory_id": "Ring1",
+      "slot_x": 0
+    }
+  ],
+  "name": "Phase0",
+  "passives": [
+    {
+      "id": "intelligence11",
+      "weapon_set": 0
+    },
+    {
+      "id": "spells18",
+      "weapon_set": 0
+    },
+    {
+      "id": "witch595",
+      "weapon_set": 0
+    },
+    {
+      "id": "AscendancySorceress1Start_",
+      "weapon_set": 0
+    }
+  ],
+  "skills": [
+    {
+      "additional_text": "Level 3",
+      "id": "Metadata/Items/Gem/SkillGemFireball"
+    }
+  ]
+}
