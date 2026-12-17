@@ -2,6 +2,7 @@ import { check, Failure, type BuildState, type EngineResult, type Mode } from '.
 import type { Index } from '../data-index/index.ts'
 
 export type Constraints = {
+  allow_partial?: boolean
   min_resist?: number
   min_dps?: number
   min_ehp?: number
@@ -140,7 +141,7 @@ export function validate(
       issues.push({ code: 'market_unavailable', context: 'price', missing: null })
     if (limits.max_operations !== undefined)
       issues.push({ code: 'indeterminate', context: 'operations', missing: null })
-    if (unsupported_mechanics.length)
+    if (unsupported_mechanics.length && !limits.allow_partial)
       issues.push({ code: 'unsupported_mechanics', context: 'gear', missing: null })
     if (b.conditions.some((c) => c.source === 'unverified'))
       issues.push({ code: 'indeterminate', context: 'config', missing: null })
@@ -192,7 +193,7 @@ export function metrics(r: EngineResult) {
       unreserved: s.SpiritUnreserved,
     },
     speed: { actions_per_second: s.Speed, movement_modifier: s.MovementSpeedMod },
-    price: null,
+    price: null as number | null,
     operations: null as number | null,
     eccentricity: null as Record<string, unknown> | null,
     source: 'PoB2 calcsTab.mainOutput',

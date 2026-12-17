@@ -162,6 +162,13 @@ export async function run(e: Evaluation) {
     (c) => !base.state.conditions.some((x) => x.key === c.key && x.value === c.value),
   )
   e.details.custom_modifiers_excluded = !!e.source.customMods
+  if (task.tool === 'build_optimize_gear')
+    return generate(
+      e,
+      base,
+      { ...task.args, profile: 'strongest', subprofile: 'balanced', rounds: 1 },
+      moves,
+    )
   if (task.tool === 'build_generate_start') return generate(e, base, task.args, moves)
   if (task.tool === 'build_search_start') return explore(e, base, task.args)
   if (task.tool === 'build_eval_uniques') return uniques(e, base, task.args)

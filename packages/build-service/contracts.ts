@@ -191,7 +191,23 @@ const definition = z.strictObject({
   text: z.string().min(1).max(32000),
   roll_policy: z.enum(['fixed', 'median']).optional(),
 })
+const money = z.strictObject({ amount: z.number().nonnegative(), currency: name })
+const budget = z.union([money, z.strictObject({ unlimited: z.literal(true), currency: name })])
+const gear_options = z.record(
+  name,
+  z
+    .array(piece.refine((v) => v.kind !== 'empty'))
+    .min(1)
+    .max(100),
+)
+const subprofile = z.enum(['balanced', 'mapper', 'bosser', 'survivability', 'budget_efficiency'])
 export const schemas = {
+  build_optimize_gear: z.strictObject({
+    ...job,
+    equipment_budget: money,
+    gear_options,
+    constraints: constraints.optional(),
+  }),
   build_replace_unique: definition.extend({ name }),
   build_unique_history: z.strictObject({ name }),
   build_price_register: z.strictObject({
@@ -220,7 +236,11 @@ export const schemas = {
   build_generate_start: z.strictObject({
     ...job,
     continue_from: name.optional(),
-    profile: z.enum(['one_button', 'eccentric']),
+    profile: z.enum(['one_button', 'eccentric', 'strongest']),
+    equipment_budget: budget.optional(),
+    gear_options: gear_options.optional(),
+    subprofile: subprofile.optional(),
+    allow_partial: z.boolean().optional(),
     constraints: constraints.optional(),
     seeds: z.array(seed).max(20).optional(),
     repair_gear: z.array(gear).max(20).optional(),
@@ -319,6 +339,7 @@ export type Gear = {
   inventory_id?: string
   template_id?: string
   unique_name?: string
+  definition_hash?: string
   definition?: string
   roll_policy?: 'fixed' | 'median'
   grants?: { name: string; level: number | null }[]

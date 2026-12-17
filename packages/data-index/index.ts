@@ -82,6 +82,9 @@ export class Index {
       'incomplete catalog',
     )
   }
+  snapshot(): Index {
+    return Object.assign(Object.create(Index.prototype), this, { manual: this.manual.snapshot() })
+  }
   find<T extends { name: string; id: string | number }>(rows: T[], name: string, kind: string) {
     const list = rows.filter((r) => r.name === name || String(r.id) === name)
     if (list.length !== 1)

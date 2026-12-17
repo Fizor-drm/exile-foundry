@@ -121,6 +121,11 @@ export class ManualStore {
       this.items.get(name) ?? (name.startsWith('manual:') ? this.items.get(name.slice(7)) : undefined)
     )
   }
+  snapshot() {
+    const copy = new ManualStore()
+    copy.items = new Map(this.items)
+    return copy
+  }
   list() {
     return [...this.items.values()]
   }

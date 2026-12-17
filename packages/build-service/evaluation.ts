@@ -1,3 +1,4 @@
+import type { Prices } from './market.ts'
 import { concept } from './profiles.ts'
 import { createHash } from 'node:crypto'
 import {
@@ -15,6 +16,7 @@ import { write } from './codec.ts'
 import { metrics, validate } from './validation.ts'
 
 type JobName =
+  | 'build_optimize_gear'
   | 'build_generate_start'
   | 'build_test_hypothesis'
   | 'build_eval_neighbors'
@@ -127,6 +129,7 @@ export class Evaluation {
   cache: Cache
   source: BuildState
   task: Task
+  prices: Prices
   budget: number
   deadline: number
   objective: string
@@ -141,7 +144,15 @@ export class Evaluation {
   rejected: unknown[] = []
   partial: Row[] = []
   details: Record<string, unknown> = {}
-  constructor(index: Index, worker: SearchWorker, cache: Cache, source: BuildState, task: Task) {
+  constructor(
+    index: Index,
+    worker: SearchWorker,
+    cache: Cache,
+    source: BuildState,
+    task: Task,
+    prices: Prices,
+  ) {
+    this.prices = prices
     this.index = index
     this.worker = worker
     this.source = source
@@ -176,7 +187,15 @@ export class Evaluation {
   // Rebuild the preset. Caller-supplied source labels alone cannot establish a buff.
   prepare(patch: Change, comparisonBase?: BuildState) {
     const state = structuredClone(comparisonBase ?? this.source)
-    const scenario = this.source.scenario === 'user_defined' ? 'baseline' : this.source.scenario
+    const profile = this.task.tool === 'build_generate_start' ? this.task.args.subprofile : undefined
+    const scenario =
+      profile === 'bosser'
+        ? 'boss_sustained'
+        : profile === 'mapper'
+          ? 'mapping'
+          : this.source.scenario === 'user_defined'
+            ? 'baseline'
+            : this.source.scenario
     const candidate: Change = comparisonBase
       ? structuredClone(patch)
       : {
@@ -184,6 +203,13 @@ export class Evaluation {
           config: { reset: true, scenario, conditions: [] },
         }
     apply(state, this.index, candidate)
+    for (const [slot, piece] of Object.entries(candidate.gear ?? {})) {
+      const hash = state.gear[slot]?.definition_hash
+      if (piece.kind === 'unique' && hash) {
+        piece.definition_hash = hash
+        piece.origin = 'manual'
+      }
+    }
     return { candidate, state, key: evaluationKey(state, this.index.db.commit) }
   }
   async trial(
@@ -234,8 +260,10 @@ export class Evaluation {
         this.task.tool === 'build_search_start'
           ? this.task.args.limits
           : this.task.tool === 'build_generate_start'
-            ? this.task.args.constraints
-            : {},
+            ? { ...this.task.args.constraints, allow_partial: this.task.args.allow_partial }
+            : this.task.tool === 'build_optimize_gear'
+              ? this.task.args.constraints
+              : {},
       )
       return { candidate, state, key, result, audit }
     } catch (e) {

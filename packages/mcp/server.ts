@@ -19,8 +19,10 @@ const descriptions: Record<Name, string> = {
     'Trace resource generation, spending, triggers and frequency from a catalog source and ID.',
   build_test_hypothesis:
     'Start paired PoB trials relative to a candidate. Read evidence via job_result. Conditions remain hypothetical.',
+  build_optimize_gear:
+    'Greedy slot search over gear_options with a finite equipment_budget. Price every equipped slot via the local book.',
   build_generate_start:
-    'Start bounded one_button or eccentric generation from optional declared seeds. Read with job_result, apply explicitly.',
+    'Start bounded one_button, eccentric or strongest (requires equipment_budget and subprofile) generation from optional declared seeds. Read with job_result, apply explicitly.',
   build_eval_neighbors:
     'Start frontier or shortest notable/keystone path deltas. Fetch with job_result.',
   build_eval_uniques:

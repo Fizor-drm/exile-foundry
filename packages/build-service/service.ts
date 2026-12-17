@@ -47,7 +47,7 @@ export class Service {
     book = new PriceBook(),
   ) {
     this.book = book
-    if (search) this.jobs = new Jobs(index, search)
+    if (search) this.jobs = new Jobs(index, search, book)
     this.index = index
     this.worker = worker
     this.market = market
@@ -103,6 +103,16 @@ export class Service {
       const result = await this.execute(cmd, doc)
       const view = result.doc ?? doc
       const provenance = this.envelope(view?.state)
+      if (
+        tool === 'job_result' &&
+        result.data &&
+        typeof result.data === 'object' &&
+        'prices_as_of' in result.data
+      ) {
+        const job = result.data as { prices_as_of: string; scenario: string }
+        provenance.prices_as_of = job.prices_as_of
+        provenance.config_scenario = job.scenario
+      }
       if (tool === 'build_price_register' || tool === 'build_price_check') {
         const q = result.data as NonNullable<ReturnType<ReturnType<PriceBook['snapshot']>['quote']>>
         Object.assign(provenance, {
@@ -144,6 +154,7 @@ export class Service {
         return { data: index.mechanics.search(args) }
       case 'build_find_synergies':
         return { data: index.mechanics.chain(args) }
+      case 'build_optimize_gear':
       case 'build_generate_start':
       case 'build_test_hypothesis':
       case 'build_eval_neighbors':

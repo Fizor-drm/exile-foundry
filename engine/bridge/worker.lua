@@ -58,7 +58,7 @@ local function calculate(q)
         points={s:CountAllocNodes()},weaponSets=build.calcsTab.mainEnv.modDB:Flag(nil,"AdditionalWeaponSet") and 3 or 2,
         extra=o.ExtraPoints or 0,converted=o.PassivePointsToWeaponSetPoints or 0,
         maxQuests=build.maxWeaponSets,gear={},gemLevels={},nodes={}}
-    for key in ("TotalDPS CombinedDPS TotalEHP Life Mana Armour Evasion EvadeChance PhysicalDamageReduction LifePerSecondCost RageCost ESPerSecondCost EnergyShield Spirit SpiritUnreserved SpiritReserved FireResist ColdResist LightningResist ChaosResist Str Dex Int Speed MovementSpeedMod PhysicalMaximumHitTaken ManaRegenRecovery ManaPerSecondCost"):gmatch("%S+") do
+    for key in ("TotalDPS CombinedDPS TotalEHP Life Mana Armour Evasion EvadeChance PhysicalDamageReduction LifePerSecondCost RageCost ESPerSecondCost EnergyShield Spirit SpiritUnreserved SpiritReserved FireResist ColdResist LightningResist ChaosResist Str Dex Int Speed MovementSpeedMod AreaOfEffectRadiusMetres LifeRegenRecovery PhysicalMaximumHitTaken ManaRegenRecovery ManaPerSecondCost"):gmatch("%S+") do
         local v=o[key]
         r.stats[key]=type(v)=="number" and math.abs(v)<math.huge and v or json.null
     end

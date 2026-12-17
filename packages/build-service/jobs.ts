@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { check, Failure, type BuildState, type Reference, type Fault } from './contracts.ts'
 import type { Index } from '../data-index/index.ts'
 import { Cache, Evaluation, Halt, type Task, type SearchWorker } from './evaluation.ts'
+import type { PriceBook } from './market.ts'
 import { run } from './search.ts'
 
 type Source = { state: BuildState; reference: Reference }
@@ -20,14 +21,33 @@ export class Jobs {
   private active?: Job
   private index: Index
   private worker: SearchWorker
-  constructor(index: Index, worker: SearchWorker) {
+  private book: PriceBook
+  constructor(index: Index, worker: SearchWorker, book: PriceBook) {
+    this.book = book
     this.index = index
     this.worker = worker
   }
   start(task: Task, source: Source) {
     check(!this.active, 'job_already_running', 'One active search allowed', this.active?.job_id)
+    if (task.tool === 'build_generate_start') {
+      const a = task.args
+      check(
+        a.profile === 'strongest'
+          ? !!a.equipment_budget && !!a.subprofile
+          : !a.equipment_budget && !a.subprofile && !a.gear_options && !a.allow_partial,
+        'invalid_input',
+        'strongest requires equipment_budget and subprofile; pricing options are exclusive to strongest',
+      )
+    }
     const doc = structuredClone({ state: source.state, reference: source.reference })
-    const e = new Evaluation(this.index, this.worker, this.cache, doc.state, task)
+    const e = new Evaluation(
+      this.index.snapshot(),
+      this.worker,
+      this.cache,
+      doc.state,
+      task,
+      this.book.snapshot(),
+    )
     if (task.tool === 'build_generate_start' && task.args.continue_from) {
       const id = task.args.continue_from
       const previous = this.records.get(id)
@@ -61,6 +81,14 @@ export class Jobs {
         'constraints_unsatisfiable',
         'Iteration budget exhausted or already continued',
       )
+      check(
+        prev.task.args.subprofile === task.args.subprofile &&
+          JSON.stringify(prev.task.args.equipment_budget) === JSON.stringify(task.args.equipment_budget),
+        'invalid_input',
+        'Preserve equipment budget and subprofile',
+      )
+      e.prices = prev.prices
+      e.index = prev.index
       e.budget = prev.budget
       e.evaluations = prev.evaluations
       e.completed = prev.completed

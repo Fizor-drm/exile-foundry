@@ -1,4 +1,5 @@
 import { check, Failure, type Change, type Input } from './contracts.ts'
+import { cost, floors, greedy, front, recommendation } from './optimization.ts'
 import { apply } from './editor.ts'
 import { conceptKey, Evaluation, searchStateKey, summarize, type Trial, type Row } from './evaluation.ts'
 import { concept, controls, distance, inactive, type Concept } from './profiles.ts'
@@ -58,13 +59,16 @@ function automatic(t: Trial, index: Index): Hypothesis | undefined {
 function diversify(choices: Choice[], a: Args) {
   const p = a.diversity ?? { target_concepts: 3, max_per_concept: 1, min_concept_distance: 0.1 }
   const k = a.objective ?? 'CombinedDPS'
-  const sorted = choices.toSorted(
-    (x, y) =>
-      (a.profile === 'eccentric'
-        ? (y.dependency ?? -Infinity) - (x.dependency ?? -Infinity) ||
-          (y.novelty ?? -Infinity) - (x.novelty ?? -Infinity)
-        : 0) || (y.row.delta[k] ?? -Infinity) - (x.row.delta[k] ?? -Infinity),
-  )
+  const sorted =
+    a.profile === 'strongest'
+      ? front(choices)
+      : choices.toSorted(
+          (x, y) =>
+            (a.profile === 'eccentric'
+              ? (y.dependency ?? -Infinity) - (x.dependency ?? -Infinity) ||
+                (y.novelty ?? -Infinity) - (x.novelty ?? -Infinity)
+              : 0) || (y.row.delta[k] ?? -Infinity) - (x.row.delta[k] ?? -Infinity),
+        )
   const groups: Choice[][] = []
   for (const item of sorted) {
     const group = groups.find((g) => {
@@ -83,13 +87,18 @@ function diversify(choices: Choice[], a: Args) {
 export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move) {
   const c = a.constraints ?? {}
   const eccentric = a.profile === 'eccentric'
-  const limits = {
-    min_resist: c.min_resist ?? 75,
-    min_dps: c.min_dps ?? (eccentric ? Math.max(1, base.result.stats.CombinedDPS ?? 1) : 1),
-    min_ehp: c.min_ehp ?? (eccentric ? Math.max(1, base.result.stats.TotalEHP ?? 1) : 1),
-  }
+  const strongest = a.profile === 'strongest'
+  const optimize = e.task.tool === 'build_optimize_gear'
+  const limits = strongest
+    ? floors(base, a)
+    : {
+        min_resist: c.min_resist ?? 75,
+        min_dps: c.min_dps ?? (eccentric ? Math.max(1, base.result.stats.CombinedDPS ?? 1) : 1),
+        min_ehp: c.min_ehp ?? (eccentric ? Math.max(1, base.result.stats.TotalEHP ?? 1) : 1),
+      }
   const rounds = a.rounds ?? 2
   const log: { round: number; attempted: number; verified: number }[] = []
+  const unverified: Choice[] = []
   const choices: Choice[] = []
   const seen = new Set<string>()
   let value = a.random?.seed ?? 0
@@ -99,7 +108,7 @@ export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move)
   }
   const seeds: Seed[] = a.seeds?.length
     ? a.seeds
-    : base.state.groups.length
+    : base.state.groups.length || optimize
       ? [{}]
       : ['Fireball', 'Ice Nova', 'Arc'].map((name) => ({
           candidate: {
@@ -116,6 +125,35 @@ export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move)
     declared_seeds: seeds,
   })
   let wave = seeds
+  if (strongest) {
+    Object.assign(e.details, {
+      objective: optimize ? e.objective : a.subprofile,
+      profile: optimize ? 'gear_optimization' : a.profile,
+      subprofile: a.subprofile,
+      equipment_budget: a.equipment_budget,
+      prices_as_of: e.prices.as_of,
+      price_policy: e.prices.policy,
+      unverified: [],
+      budget_verified: false,
+      availability: null,
+      limit_basis: {
+        min_dps: c.min_dps == null ? 'source_pob' : 'specified',
+        min_ehp: c.min_ehp == null ? 'source_pob' : 'specified',
+        min_resist: c.min_resist == null ? 'default' : 'specified',
+      },
+    })
+    if (a.gear_options) {
+      const expanded: Seed[] = []
+      for (const seed of seeds) {
+        const start = seed.candidate ? await e.trial(seed.candidate, 'gear_seed') : base
+        if (!start) continue
+        const proposals = await greedy(e, start, a, floors(base, a))
+        expanded.push(...proposals.map((candidate) => ({ ...seed, candidate })))
+        if (e.details.gear_search_limited) break
+      }
+      wave = [...expanded, ...seeds]
+    }
+  }
   const reached = () => {
     if (e.evaluations >= e.budget) e.reason = 'evaluation_budget'
     e.guard()
@@ -148,7 +186,10 @@ export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move)
         resistances: t.audit.resistance_deficits,
         disabled: inactive(t.state, t.result),
       }
+      const pricing = strongest ? cost(t.state, e.prices, a.equipment_budget!) : undefined
       const partial = summarize(t, base.result, e.index, {
+        pricing,
+        calculation_scope: t.audit.calculation_scope,
         round,
         verified: false,
         weakness,
@@ -176,7 +217,11 @@ export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move)
         rejected('custom_constraint')
         continue
       }
-      if (!eccentric) {
+      if (pricing && !pricing.budget_verified && (optimize || pricing.status !== 'price_unknown')) {
+        e.rejected.push({ round, code: pricing.status, pricing })
+        continue
+      }
+      if (a.profile === 'one_button') {
         if (
           op.mapping.operation_count === null ||
           op.boss.operation_count === null ||
@@ -195,7 +240,13 @@ export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move)
         validate(t.state, t.result, e.index, 'final', limits)
       } catch (err) {
         if (!(err instanceof Failure)) throw err
-        e.rejected.push({ round, ...err.fault, weakness })
+        e.rejected.push({
+          round,
+          ...err.fault,
+          weakness,
+          unsupported_mechanics: t.audit.unsupported_mechanics,
+          calculation_scope: t.audit.calculation_scope,
+        })
         continue
       }
       const verified = await e.trial(patch, { round, stage: 'verify' }, true)
@@ -207,7 +258,7 @@ export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move)
         e.rejected.push({ round, ...err.fault })
         continue
       }
-      const h = seed.hypothesis ?? automatic(verified, e.index)
+      const h = seed.hypothesis ?? (strongest ? undefined : automatic(verified, e.index))
       const proof = h ? await evidence(e, h, verified) : undefined
       const features = concept(verified.state, e.index, verified.result, c)
       const measured =
@@ -252,6 +303,26 @@ export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move)
       row.concept_key = conceptKey(verified.state, e.index, verified.result, c)
       row.metrics.operations = op.operation_count
       if (eccentric) row.metrics.eccentricity = eccentricity
+      if (pricing) {
+        row.metrics.price = pricing.total
+        Object.assign(row.details, {
+          pricing,
+          calculation_scope: verified.audit.calculation_scope,
+          recommendation: recommendation(
+            verified,
+            pricing,
+            a.subprofile!,
+            optimize ? e.objective : undefined,
+          ),
+        })
+        if (!pricing.budget_verified) {
+          unverified.push({ row, features, dependency, novelty })
+          e.details.unverified = diversify(unverified, a).rows
+          e.details.price_warning = 'price_unknown'
+          continue
+        }
+        e.details.budget_verified = true
+      }
       choices.push({ row, features, dependency, novelty })
       record.verified++
       const ranked = diversify(choices, a)
@@ -272,6 +343,10 @@ export async function generate(e: Evaluation, base: Trial, a: Args, moves: Move)
     if (a.random) wave.unshift(...seeds)
     if (!wave.length) break
   }
-  e.details.round_limit_reached = log.length === rounds
-  if (log.length === rounds && e.evaluations < e.budget) e.reason = 'round_budget'
+  if (e.details.gear_search_limited) {
+    e.reason = 'evaluation_budget'
+    return
+  }
+  e.details.round_limit_reached = !optimize && log.length === rounds
+  if (!optimize && log.length === rounds && e.evaluations < e.budget) e.reason = 'round_budget'
 }

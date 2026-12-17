@@ -1,12 +1,12 @@
+import { z } from 'zod'
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { check, Failure, schemas, type Input, type Gear } from './contracts.ts'
+import { check, Failure, schemas, type Input } from './contracts.ts'
 export const pricePolicy = { minSamples: 3, maxAgeMs: 7 * 86400000 }
 export interface UsageProvider {
   lookup(concept: string): { rarity: number; source: string; as_of: string } | null
 }
 type Entry = Input<'build_price_register'> & { registered_at: string }
-import { z } from 'zod'
 const name = z.string().min(1)
 const history = z.object({
   next_change_id: z.int().positive(),
@@ -53,7 +53,10 @@ export class PriceBook {
     this.hour = hour
   }
   register(input: Input<'build_price_register'>) {
-    const row = { ...input, registered_at: input.registered_at ?? new Date().toISOString() }
+    const row = {
+      ...schemas.build_price_register.parse(input),
+      registered_at: input.registered_at ?? new Date().toISOString(),
+    }
     check(Date.parse(row.registered_at) <= Date.now(), 'invalid_input', 'Future price date')
     this.save(new Map(this.entries).set(key(row), row), this.hour)
     return this.snapshot().quote(row)!
