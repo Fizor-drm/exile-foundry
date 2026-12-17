@@ -324,17 +324,23 @@ async function explore(e: Evaluation, base: Trial, a: Seed) {
     await visit(patch, 'preliminary')
   }
   // Weighted round robin. Re-rank on each trial, with a larger share for better states.
+  // Keep a fully verified leader available if the deadline interrupts detailed exploration.
+  let checkpoint = e.deadline - (a.time_ms ?? defaults.normal_ms) / 3
   let attempts = 0
   while (remaining() && streams.size) {
     e.guard()
+    if (performance.now() >= checkpoint) {
+      checkpoint = Infinity
+      await verifyLeaders(true)
+      if (!remaining()) break
+    }
     const active = pool.filter((t) => streams.has(t))
     const cost = (t: Trial, i: number) =>
       spent.get(t)! * (1 + i / active.length) +
       depth.get(t)! * 3.5 +
       (penalty(t) > 0 && penalty(active[0]) === 0 ? 4 : 0)
-    const parent = active.reduce((best, t, i) =>
-      cost(t, i) < cost(best, active.indexOf(best)) ? t : best,
-    )
+    const parent =
+      active[active.reduce((best, t, i) => (cost(t, i) < cost(active[best], best) ? i : best), 0)]
     const move = streams.get(parent)!.next()
     if (move.done) {
       streams.delete(parent)
@@ -344,28 +350,38 @@ async function explore(e: Evaluation, base: Trial, a: Seed) {
     if (move.value.patch) await visit(move.value.patch, move.value.kind, depth.get(parent)! + 1)
     if (++attempts % 32 === 0) await new Promise<void>((resolve) => setImmediate(resolve))
   }
-  const concepts = new Set<string>()
-  for (const t of pool) {
-    e.guard()
-    if (e.evaluations >= e.budget) break
-    const concept = conceptKey(t.state, e.index)
-    if (concepts.has(concept)) continue
-    try {
-      validate(t.state, t.result, e.index, 'final', a.limits)
-    } catch (err) {
-      if (!(err instanceof Failure)) throw err
-      e.rejected.push({ label: 'final', ...err.fault })
-      continue
-    }
-    const final = await e.trial(t.candidate, 'verify', true)
-    if (final) {
-      concepts.add(concept)
-      e.rows.push(
-        summarize(final, base.result, e.index, { verified: true, method: final.result.method }),
-      )
-      e.rank()
-    }
-  }
+  await verifyLeaders(false)
   if (streams.size && e.evaluations >= e.budget) e.reason = 'evaluation_budget'
   e.details.visited_states = seen.size
+
+  async function verifyLeaders(checkpoint: boolean) {
+    const concepts = new Set<string>()
+    for (const t of pool) {
+      e.guard()
+      if (e.evaluations >= e.budget) break
+      const concept = conceptKey(t.state, e.index)
+      if (concepts.has(concept)) continue
+      try {
+        validate(t.state, t.result, e.index, 'final', a.limits)
+      } catch (err) {
+        if (!(err instanceof Failure)) throw err
+        e.rejected.push({ label: 'final', ...err.fault })
+        continue
+      }
+      const final = await e.trial(t.candidate, 'verify', true)
+      if (final) {
+        concepts.add(concept)
+        const row = summarize(final, base.result, e.index, {
+          verified: true,
+          method: final.result.method,
+        })
+        const old = e.rows.findIndex((r) => r.concept_key === concept)
+        if (old === -1) e.rows.push(row)
+        else if ((row.delta[e.objective] ?? -Infinity) > (e.rows[old].delta[e.objective] ?? -Infinity))
+          e.rows[old] = row
+        e.rank()
+        if (checkpoint) return
+      }
+    }
+  }
 }

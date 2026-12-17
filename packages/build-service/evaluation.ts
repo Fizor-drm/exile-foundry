@@ -63,6 +63,10 @@ export function conceptKey(b: BuildState, index: Index) {
   ])
 }
 export class Cache {
+  private ttl: number
+  constructor(ttl = 600000) {
+    this.ttl = ttl
+  }
   private rows = new Map<string, { until: number; result: EngineResult }>()
   get(k: string) {
     const row = this.rows.get(k)
@@ -71,7 +75,7 @@ export class Cache {
   }
   put(k: string, result: EngineResult) {
     if (this.rows.size >= 256) this.rows.delete(this.rows.keys().next().value!)
-    this.rows.set(k, { result, until: Date.now() + 600000 })
+    this.rows.set(k, { result, until: Date.now() + this.ttl })
   }
 }
 export type Trial = {
@@ -122,6 +126,7 @@ export class Evaluation {
   objective: string
   previous?: { other: string; xml: string }
   evaluations = 0
+  completed = 0
   visits = 0
   cache_hits = 0
   reason: 'evaluation_budget' | 'time_budget' | null = null
@@ -135,7 +140,7 @@ export class Evaluation {
     this.worker = worker
     this.source = source
     this.task = task
-    this.cache = task.args.reproducible ? new Cache() : cache
+    this.cache = task.args.reproducible ? new Cache(Infinity) : cache
     this.budget = task.args.evaluations ?? defaults.evaluations
     this.deadline = task.args.reproducible
       ? Infinity
@@ -148,6 +153,7 @@ export class Evaluation {
       optimality: 'best_of_evaluated',
       budget: this.budget,
       evaluations: this.evaluations,
+      completed_recalculations: this.completed,
       visits: this.visits,
       cache_hits: this.cache_hits,
       truncated: !!this.reason,
@@ -202,6 +208,7 @@ export class Evaluation {
           previous: edit ? this.previous?.xml : undefined,
           tree: edit ? state.tree : undefined,
         })
+        this.completed++
         this.guard()
         this.previous = { other, xml: result.xml }
         this.cache.put(key, result)

@@ -58,6 +58,8 @@ export class Jobs {
       }
     } finally {
       clearTimeout(timer)
+      e.previous = undefined
+      if (e.task.args.reproducible) e.cache = new Cache()
       if (e.cancelled) {
         job.status = 'cancelled'
         e.rows = []
@@ -66,6 +68,7 @@ export class Jobs {
         e.details = {}
       } else if (job.status === 'running') job.status = 'completed'
       job.expires = Date.now() + 900000
+      setTimeout(() => this.records.delete(job.job_id), 900000).unref()
       this.active = undefined
     }
   }
