@@ -63,3 +63,11 @@ npm run benchmark は複雑フィクスチャで各100回を計測し、最新�
 ```
 
 最終候補が必要な場合は作成・取り込み時に progression を指定する。探索は未検証条件を除いた標準シナリオで実行し、候補の反映時も同じ前提を適用する。開始時の revision と候補の candidate を build_apply_candidate に渡すまで原本は変わらない。
+
+## Phase 1C
+
+[生成・仮説検証の入力例と制限](docs/phase1c-report.md) ・ [比較宣言の例](tests/fixtures/infernal-comparisons.json)
+
+build_search_mechanics と build_find_synergies で固定版データから仮説の候補を探す。build_test_hypothesis は指定した条件を変えて PoB2 で比較し、build_generate_start は one_button または eccentric の候補を生成する。どちらも job_result で結果を取得する。標準の性能比較には未検証バフを含めない。仮説の最終判断は呼び出し側が行う。
+
+継続時は更新した seeds と直前の job_id を continue_from に指定する。同一リビジョンで最大5ラウンド、累計100評価まで。通常時は累計30秒も上限となる。生成結果を採用するときだけ build_apply_candidate を実行する。
