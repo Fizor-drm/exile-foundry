@@ -41,3 +41,25 @@ progression の act は1〜6とエンドゲーム7。quests は獲得済みIDの
 build_import の input に単一ロードアウトの XML または PoB コードを渡す。出力は format に xml、code、build を指定。ゲーム用ファイルにする場合は guide が null でないことと警告を確認し、guide オブジェクトだけを JSON として保存する。ゲーム内受理は未確認。完全版の XML も保存すること。
 
 npm run benchmark は複雑フィクスチャで各100回を計測し、最新の計測 JSON を更新する。Phase 0 は spikes/ に独立して残している。
+
+## Phase 1B
+
+[探索結果の読み方と制限](docs/phase1b-report.md) ・ [ベンチマーク](docs/phase1b-benchmark.md)
+
+通常のレアジュエルは build_set_gear の部位名に「Jewel 32671」のように割当済みソケットのノードIDを指定する。装着例は [complex-jewel.xml](tests/fixtures/complex-jewel.xml) を参照。
+
+評価と探索はジョブとして起動する。同時実行は1件。以下は独立した呼び出し例。開始時の build_id と revision を使い、返却された job_id で進行状況を取得する。
+
+```json
+[
+  {"name":"build_eval_neighbors","arguments":{"build_id":"ID","revision":1,"mode":"both","evaluations":15}},
+  {"name":"build_eval_uniques","arguments":{"build_id":"ID","revision":1,"slot":"Ring 1","scope":"filtered","names":["Cracklecreep","Blackheart"],"roll":80}},
+  {"name":"build_compare","arguments":{"build_id":"ID","revision":1,"candidates":[{"tree":{"action":"add","nodes":[{"id":4739}]}},{"tree":{"action":"add","nodes":[{"id":44871}]}}]}},
+  {"name":"build_search_start","arguments":{"build_id":"ID","revision":1,"reproducible":true,"evaluations":20,"seeds":[{"tree":{"action":"add","nodes":[{"id":4739}]}}]}},
+  {"name":"job_status","arguments":{"job_id":"JOB"}},
+  {"name":"job_result","arguments":{"job_id":"JOB","partial":true}},
+  {"name":"job_cancel","arguments":{"job_id":"JOB"}}
+]
+```
+
+最終候補が必要な場合は作成・取り込み時に progression を指定する。探索は未検証条件を除いた標準シナリオで実行し、候補の反映時も同じ前提を適用する。開始時の revision と候補の candidate を build_apply_candidate に渡すまで原本は変わらない。
