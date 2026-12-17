@@ -71,3 +71,9 @@ npm run benchmark は複雑フィクスチャで各100回を計測し、最新�
 build_search_mechanics と build_find_synergies で固定版データから仮説の候補を探す。build_test_hypothesis は指定した条件を変えて PoB2 で比較し、build_generate_start は one_button または eccentric の候補を生成する。どちらも job_result で結果を取得する。標準の性能比較には未検証バフを含めない。仮説の最終判断は呼び出し側が行う。
 
 継続時は更新した seeds と直前の job_id を continue_from に指定する。同一リビジョンで最大5ラウンド、累計100評価まで。通常時は累計30秒も上限となる。生成結果を採用するときだけ build_apply_candidate を実行する。
+
+## Phase 1C.5
+
+[手動ユニークの定義・装備手順と照合結果](docs/phase1c5-report.md) ・ [7比較の実測記録](docs/phase1c5-evidence.json)
+
+build_define_unique に英語版アイテムテキストを text として渡すと、MCP サーバーが .local/manual-uniques.json に保存する。build_set_gear で kind=unique と名前を指定する。同名の同梱データを優先し、手動版を選ぶときは origin=manual を指定する。未対応の効果は audit.unsupported_mechanics を参照。parsed_mods_only の値は部分計算として扱う。
