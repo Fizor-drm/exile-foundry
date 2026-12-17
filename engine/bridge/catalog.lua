@@ -10,7 +10,7 @@ end
 for id,g in pairs(data.gems) do
     local e=g.grantedEffect or {}
     local tags=e.skillTypes or {}
-    table.insert(db.gems,{id=id,name=g.name or id,gameId=g.gameId,skillId=e.id,
+    table.insert(db.gems,{id=id,name=g.name or id,gameId=g.gameId,variantId=g.variantId,skillId=e.id,
         support=not not e.support,meta=not not tags[SkillType.Meta],reservation=not not tags[SkillType.HasReservation]})
 end
 for id,n in pairs(build.spec.nodes) do

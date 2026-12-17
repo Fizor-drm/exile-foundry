@@ -1,82 +1,243 @@
-import {z} from 'zod'
-export const defaults={evaluations:100,normal_ms:30000,worker_limit:40,timeout_ms:15000,roll:50} as const
-export const repairOrder=['attribute_path','equipment','explicit_gem_downgrade'] as const
-export type Repair={kind:typeof repairOrder[0|1]}|{kind:'explicit_gem_downgrade';gem:string;from:number;to:number;disclosed:true}
-export type Optimality={optimality:'best_of_evaluated';evaluations:number;visits:number;budget:number;method:string;truncated:boolean;reason:string|null}
-export type MarketCapability={price_estimates:boolean;live_listings:boolean;currency_exchange:boolean;manual_item_import:boolean}
-export const market:MarketCapability={price_estimates:false,live_listings:false,currency_exchange:true,manual_item_import:true}
-export type Source='live_listing'|'user_provided'|'market_estimate'|'template'|'unknown'
-export type Mode='interactive'|'search'|'final'
-export type Fault={code:string;message:string;hint:string;context?:unknown;candidates?:string[]}
+import { z } from 'zod'
+export const defaults = {
+  evaluations: 100,
+  normal_ms: 30000,
+  worker_limit: 40,
+  timeout_ms: 15000,
+  roll: 50,
+} as const
+export const repairOrder = ['attribute_path', 'equipment', 'explicit_gem_downgrade'] as const
+export type Repair =
+  | { kind: (typeof repairOrder)[0 | 1] }
+  | { kind: 'explicit_gem_downgrade'; gem: string; from: number; to: number; disclosed: true }
+export type Optimality = {
+  optimality: 'best_of_evaluated'
+  evaluations: number
+  visits: number
+  budget: number
+  method: string
+  truncated: boolean
+  reason: string | null
+}
+export type MarketCapability = {
+  price_estimates: boolean
+  live_listings: boolean
+  currency_exchange: boolean
+  manual_item_import: boolean
+}
+export const market: MarketCapability = {
+  price_estimates: false,
+  live_listings: false,
+  currency_exchange: true,
+  manual_item_import: true,
+}
+export type Source = 'live_listing' | 'user_provided' | 'market_estimate' | 'template' | 'unknown'
+export type Mode = 'interactive' | 'search' | 'final'
+export type Fault = {
+  code: string
+  message: string
+  hint: string
+  context?: unknown
+  candidates?: string[]
+}
 export class Failure extends Error {
- fault:Fault
- constructor(code:string,message:string,context?:unknown,candidates?:string[],hint='入力と現在の revision を確認してください'){
- super(message);this.fault={code,message,hint,context,candidates}
- }
+  fault: Fault
+  constructor(
+    code: string,
+    message: string,
+    context?: unknown,
+    candidates?: string[],
+    hint = '入力と現在の revision を確認してください',
+  ) {
+    super(message)
+    this.fault = { code, message, hint, context, candidates }
+  }
 }
-export function check(ok:unknown,code:string,message:string,context?:unknown,candidates?:string[]):asserts ok {
- if(!ok)throw new Failure(code,message,context,candidates)
+export function check(
+  ok: unknown,
+  code: string,
+  message: string,
+  context?: unknown,
+  candidates?: string[],
+): asserts ok {
+  if (!ok) throw new Failure(code, message, context, candidates)
 }
-const name=z.string().trim().min(1).max(250)
-const id=z.int().positive()
-const set=z.int().min(0).max(3)
-export const attr=z.enum(['Strength','Dexterity','Intelligence'])
-const allocation=z.strictObject({id,set:set.optional(),attribute:attr.optional()})
-const gem=z.strictObject({name,level:id.max(40),quality:z.int().min(0).max(30).optional(),enabled:z.boolean().optional()})
-const group=z.strictObject({gems:z.array(gem).min(1).max(12),enabled:z.boolean().optional(),sets:z.array(id.max(3)).min(1).optional()})
-const piece=z.discriminatedUnion('kind',[
- z.strictObject({kind:z.literal('unique'),name,roll:z.number().min(0).max(100).optional(),variant:name.optional()}),
- z.strictObject({kind:z.literal('manual'),text:z.string().min(1).max(32000)}),
- z.strictObject({kind:z.literal('template'),base:name,mods:z.array(name).max(30)}),
- z.strictObject({kind:z.literal('empty')})
+const name = z.string().trim().min(1).max(250)
+const id = z.int().positive()
+const set = z.int().min(0).max(3)
+export const attr = z.enum(['Strength', 'Dexterity', 'Intelligence'])
+const allocation = z.strictObject({ id, set: set.optional(), attribute: attr.optional() })
+const gem = z.strictObject({
+  name,
+  level: id.max(40),
+  quality: z.int().min(0).max(30).optional(),
+  enabled: z.boolean().optional(),
+})
+const group = z.strictObject({
+  gems: z.array(gem).min(1).max(12),
+  enabled: z.boolean().optional(),
+  sets: z.array(id.max(3)).min(1).optional(),
+})
+const piece = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('unique'),
+    name,
+    roll: z.number().min(0).max(100).optional(),
+    variant: name.optional(),
+  }),
+  z.strictObject({ kind: z.literal('manual'), text: z.string().min(1).max(32000) }),
+  z.strictObject({ kind: z.literal('template'), base: name, mods: z.array(name).max(30) }),
+  z.strictObject({ kind: z.literal('empty') }),
 ])
-const gear=z.record(name,piece)
-const scenario=z.enum(['baseline','mapping','boss_sustained','boss_burst','user_defined'])
-const condition=z.strictObject({key:name,value:z.union([z.number(),z.boolean(),name]),source:z.enum(['scenario','build_mechanic','user','unverified']),evidence:z.array(name).optional()})
-const progression=z.strictObject({act:id.max(7),quests:z.array(id),ascendancy_points:z.int().min(0).max(8),choices:z.record(name,name).optional()})
-const tree=z.strictObject({action:z.enum(['replace','add','remove']),nodes:z.array(allocation),cascade:z.boolean().optional(),auto_attribute:attr.optional(),weapon_set:id.max(3).optional()})
-const skills=z.strictObject({groups:z.array(group).max(50),main:id})
-const config=z.strictObject({scenario:scenario.optional(),conditions:z.array(condition)})
-const change=z.strictObject({tree:tree.optional(),skills:skills.optional(),gear:gear.optional(),config:config.optional()}).refine(v=>Object.keys(v).length>0)
-const ref={build_id:name,revision:id}
-const read={build_id:name}
-const version={patch:name.optional(),league:name.optional(),progression:progression.optional()}
-export const schemas={
- build_search:z.strictObject({kind:z.enum(['class','ascendancy','gem','unique','node','quest','config','slot']),query:z.string().max(250),limit:id.max(100).optional(),offset:z.int().nonnegative().optional()}),
- build_unique_info:z.strictObject({name}),
- build_market_capability:z.strictObject({}),
- build_price_check:z.strictObject({item:name}),
- build_create:z.strictObject({...version,class:name,ascendancy:name.optional(),level:id.max(100),gear:gear.optional()}),
- build_import:z.strictObject({...version,input:z.string().min(1).max(8000000)}),
- build_set_tree:z.strictObject({...ref,...tree.shape}),
- build_set_skills:z.strictObject({...ref,...skills.shape}),
- build_set_gear:z.strictObject({...ref,gear}),
- build_set_config:z.strictObject({...ref,...config.shape}),
- build_apply_candidate:z.strictObject({...ref,candidate:change}),
- build_snapshot_create:z.strictObject({...ref,name}),
- build_snapshot_list:z.strictObject(read),
- build_snapshot_restore:z.strictObject({...ref,snapshot_id:name}),
- build_stats:z.strictObject(read),build_audit:z.strictObject(read),
- build_export:z.strictObject({...read,format:z.enum(['code','xml','build'])})
+const gear = z.record(name, piece)
+const scenario = z.enum(['baseline', 'mapping', 'boss_sustained', 'boss_burst', 'user_defined'])
+const condition = z.strictObject({
+  key: name,
+  value: z.union([z.number(), z.boolean(), name]),
+  source: z.enum(['scenario', 'build_mechanic', 'user', 'unverified']),
+  evidence: z.array(name).optional(),
+})
+const progression = z.strictObject({
+  act: id.max(7),
+  quests: z.array(id),
+  ascendancy_points: z.int().min(0).max(8),
+  choices: z.record(name, name).optional(),
+})
+const tree = z.strictObject({
+  action: z.enum(['replace', 'add', 'remove']),
+  nodes: z.array(allocation),
+  cascade: z.boolean().optional(),
+  auto_attribute: attr.optional(),
+  weapon_set: id.max(3).optional(),
+})
+const skills = z.strictObject({ groups: z.array(group).max(50), main: id })
+const config = z.strictObject({ scenario: scenario.optional(), conditions: z.array(condition) })
+const change = z
+  .strictObject({
+    tree: tree.optional(),
+    skills: skills.optional(),
+    gear: gear.optional(),
+    config: config.optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0)
+const ref = { build_id: name, revision: id }
+const read = { build_id: name }
+const version = { patch: name.optional(), league: name.optional(), progression: progression.optional() }
+export const schemas = {
+  build_search: z.strictObject({
+    kind: z.enum(['class', 'ascendancy', 'gem', 'unique', 'node', 'quest', 'config', 'slot']),
+    query: z.string().max(250),
+    limit: id.max(100).optional(),
+    offset: z.int().nonnegative().optional(),
+  }),
+  build_unique_info: z.strictObject({ name }),
+  build_market_capability: z.strictObject({}),
+  build_price_check: z.strictObject({ item: name }),
+  build_create: z.strictObject({
+    ...version,
+    class: name,
+    ascendancy: name.optional(),
+    level: id.max(100),
+    gear: gear.optional(),
+  }),
+  build_import: z.strictObject({ ...version, input: z.string().min(1).max(8000000) }),
+  build_set_tree: z.strictObject({ ...ref, ...tree.shape }),
+  build_set_skills: z.strictObject({ ...ref, ...skills.shape }),
+  build_set_gear: z.strictObject({ ...ref, gear }),
+  build_set_config: z.strictObject({ ...ref, ...config.shape }),
+  build_apply_candidate: z.strictObject({ ...ref, candidate: change }),
+  build_snapshot_create: z.strictObject({ ...ref, name }),
+  build_snapshot_list: z.strictObject(read),
+  build_snapshot_restore: z.strictObject({ ...ref, snapshot_id: name }),
+  build_stats: z.strictObject(read),
+  build_audit: z.strictObject(read),
+  build_export: z.strictObject({ ...read, format: z.enum(['code', 'xml', 'build']) }),
 }
-export type Tool=keyof typeof schemas
-export type Input<K extends Tool>=z.infer<(typeof schemas)[K]>
-export type Change=z.infer<typeof change>
-export type Allocation=z.infer<typeof allocation>&{set:number;auto?:boolean}
-export type Gear={raw:string;source:Source;roll:number|null;variant?:string;extra?:Record<string,unknown>}
-export type Group=z.infer<typeof group>&{extra?:Record<string,unknown>}
-export type Condition=z.infer<typeof condition>
-export type BuildState={class:string;ascendancy:string|null;secondary:null;level:number;league:string|null;
- progression:z.infer<typeof progression>|null;tree:Allocation[];weapon_set:number;
- groups:Group[];main:number;gear:Record<string,Gear>;scenario:z.infer<typeof scenario>;conditions:Condition[];
- extensions?:Record<string,unknown>}
-export type EngineResult={xml:string;stats:Record<string,number|null>;warnings:string[];points:number[];weaponSets:number;
- extra:number;converted:number;maxQuests:number;nodes:Allocation[];method:string;
- gear:Record<string,{base:string;name:string;rarity:string;valid:boolean;level?:number}>;
- gemLevels:{name:string;level:number;required?:number}[][];guide?:{passives:{id:string;weapon_set?:number}[];skills:{id:string}[];inventory_slots:unknown[]}}
-export interface Calculator {request(q:{op:string;xml:string;previous?:string;tree?:Allocation[];guide?:boolean}):Promise<EngineResult>}
-export type Reference={build_id:string;revision:number}
-export type Envelope={patch:string;league:string|null;pob_version:string;config_scenario:string|null;
- gear_assumptions:{roll_policy:string;slots:Record<string,{source:Source;roll:number|null;variant?:string}>};
- price:null;price_source:null;prices_as_of:null}
-export type Reply={provenance:Envelope;reference?:Reference}&({ok:true;data:unknown}|{ok:false;error:Fault})
+export type Tool = keyof typeof schemas
+export type Input<K extends Tool> = z.infer<(typeof schemas)[K]>
+export type Change = z.infer<typeof change>
+export type Allocation = z.infer<typeof allocation> & { set: number; auto?: boolean }
+export type Gear = {
+  raw: string
+  variantIndex?: number
+  source: Source
+  roll: number | null
+  variant?: string
+  extra?: Record<string, unknown>
+}
+export type Group = z.infer<typeof group> & { extra?: Record<string, unknown> }
+export type Condition = z.infer<typeof condition>
+export type BuildState = {
+  class: string
+  ascendancy: string | null
+  secondary: null
+  level: number
+  league: string | null
+  progression: z.infer<typeof progression> | null
+  tree: Allocation[]
+  weapon_set: number
+  groups: Group[]
+  main: number
+  gear: Record<string, Gear>
+  scenario: z.infer<typeof scenario>
+  conditions: Condition[]
+  inventory?: { raw: string; extra: Record<string, unknown> }[]
+  customMods?: unknown
+  extensions?: Record<string, unknown>
+}
+export type EngineResult = {
+  xml: string
+  stats: Record<string, number | null>
+  warnings: string[]
+  points: number[]
+  weaponSets: number
+  extra: number
+  converted: number
+  maxQuests: number
+  nodes: Allocation[]
+  method: string
+  gear: Record<
+    string,
+    {
+      base: string
+      name: string
+      rarity: string
+      valid: boolean
+      variant?: number
+      unsupported: string[]
+      level?: number
+    }
+  >
+  gemLevels: { name: string; level: number; required?: number }[][]
+  guide?: {
+    passives: { id: string; weapon_set?: number }[]
+    skills: { id: string }[]
+    inventory_slots: unknown[]
+  }
+}
+export interface Calculator {
+  request(q: {
+    op: string
+    xml: string
+    previous?: string
+    tree?: Allocation[]
+    guide?: boolean
+  }): Promise<EngineResult>
+}
+export type Reference = { build_id: string; revision: number }
+export type Envelope = {
+  patch: string
+  league: string | null
+  pob_version: string
+  config_scenario: string | null
+  gear_assumptions: {
+    roll_policy: string
+    slots: Record<string, { source: Source; roll: number | null; variant?: string }>
+  }
+  price: null
+  price_source: null
+  prices_as_of: null
+}
+export type Reply = { provenance: Envelope; reference?: Reference } & (
+  { ok: true; data: unknown } | { ok: false; error: Fault }
+)

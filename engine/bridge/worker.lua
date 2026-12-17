@@ -42,7 +42,7 @@ local function calculate(q)
     end
     local s,o=build.spec,build.calcsTab.mainOutput
     local r={xml=assert(build:SaveDB("code")),warnings=build.controls.warnings.lines,stats={},
-        points={s:CountAllocNodes()},weaponSets=build.itemsTab:GetWeaponSetCount(),
+        points={s:CountAllocNodes()},weaponSets=build.calcsTab.mainEnv.modDB:Flag(nil,"AdditionalWeaponSet") and 3 or 2,
         extra=o.ExtraPoints or 0,converted=o.PassivePointsToWeaponSetPoints or 0,
         maxQuests=build.maxWeaponSets,gear={},gemLevels={},nodes={}}
     for key in ("TotalDPS CombinedDPS TotalEHP Life Mana EnergyShield Spirit SpiritUnreserved SpiritReserved FireResist ColdResist LightningResist ChaosResist Str Dex Int Speed MovementSpeedMod PhysicalMaximumHitTaken ManaRegenRecovery ManaPerSecondCost"):gmatch("%S+") do
@@ -59,7 +59,11 @@ local function calculate(q)
     for name,slot in pairs(tab.slots) do
         local item=tab.items[slot.selItemId]
         if item then
-            r.gear[name]={name=item.name,rarity=item.rarity,level=item.requirements.level,
+            local unknown={}
+            for _,line in ipairs(item.explicitModLines or {}) do
+                if line.extra and item:CheckModLineVariant(line) then table.insert(unknown,line.line) end
+            end
+            r.gear[name]={unsupported=unknown,variant=item.variant,name=item.name,rarity=item.rarity,level=item.requirements.level,
                 valid=not not (item.base and tab:IsItemValidForSlot(item,name)),base=item.base and item.base.name}
         end
     end
