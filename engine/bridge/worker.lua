@@ -10,36 +10,49 @@ function loadfile(path,...)
     return loadstring((src:gsub("^#@[^\n]*","")), "@"..path)
 end
 function dofile(path) return assert(loadfile(path))() end
+local proc=dofile("../../../engine/bridge/process.lua")
+local now=proc.now
+local boot=now()
 dofile("HeadlessWrapper.lua")
 assert(build)
 local json=require("dkjson")
 local exporter=LoadModule("Modules/BuildExportPoE2")
-local function applyTree(tree)
+local function applyTree(tree,baseline)
     local s=build.spec
     local ids,modes={},{}
     for _,v in ipairs(tree) do
         table.insert(ids,v.id)
         modes[v.id]=v.set
     end
-    s:ImportFromNodeList(nil,s.curClassId,s.curAscendClassId,0,ids,modes,{}, {})
+    local same=not baseline
+    for id,n in pairs(s.allocNodes) do
+        if (n.allocMode or 0)~=modes[id] then same=false end
+    end
+    for _,id in ipairs(ids) do if not s.allocNodes[id] then same=false end end
+    if not same then s:ImportFromNodeList(nil,s.curClassId,s.curAscendClassId,0,ids,modes,{}, {}) end
     for _,v in ipairs(tree) do
-        if v.attribute then
+        if v.attribute and (not same or s.nodes[v.id].dn~=v.attribute) then
             s:SwitchAttributeNode(v.id,s:GetAttributeIndexForNodeId(v.id,v.attribute))
             s:ReplaceNode(s.nodes[v.id],assert(s.hashOverrides[v.id],"invalid_node_override"))
             s.tree:ProcessStats(s.nodes[v.id])
         end
     end
+    local mark=now()
     build.buildFlag=true
     runCallback("OnFrame")
+    return mark
 end
 
 local function calculate(q)
     if q.op=="index" then return dofile("../../../engine/bridge/catalog.lua") end
-    if q.op=="edit" then applyTree(q.tree)
+    local t,c=now(),proc.cpu()
+    local mark=t
+    if q.op=="edit" then mark=applyTree(q.tree,q.baseline)
     else
         loadBuildFromXML(q.xml,"Build Generator")
         assert(not __mainObject__.promptMsg,"invalid_build")
     end
+    local calculated=now()
     local s,o=build.spec,build.calcsTab.mainOutput
     local r={xml=assert(build:SaveDB("code")),warnings=build.controls.warnings.lines,stats={},
         points={s:CountAllocNodes()},weaponSets=build.calcsTab.mainEnv.modDB:Flag(nil,"AdditionalWeaponSet") and 3 or 2,
@@ -80,13 +93,15 @@ local function calculate(q)
         r.guide=exporter.BuildTable(build,nil,{specIndex=build.treeTab.activeSpec,
             itemSetId=tab.activeItemSetId,skillSetId=build.skillsTab.activeSkillSetId})
     end
+    r.rss=proc.rss()
+    r.profile={tree=mark-t,engine=calculated-mark,output=now()-calculated,cpu=proc.cpu()-c}
     return r
 end
 local function send(v)
     io.write("@@",json.encode(v),"\n")
     io.flush()
 end
-send({ready=true})
+send({ready=true,boot=now()-boot,cpu=proc.cpu()})
 for line in io.lines() do
     local ok,r=xpcall(function() return calculate(assert(json.decode(line))) end,debug.traceback)
     send(ok and r or {error=r})

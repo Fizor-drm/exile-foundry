@@ -23,12 +23,21 @@ export function verifyEngine() {
   }
 }
 const digest = (v: string) => createHash('sha256').update(v).digest('hex')
-type Message = { op: string; xml?: string; previous?: string; tree?: unknown; guide?: boolean }
+type Message = {
+  baseline?: boolean
+  op: string
+  xml?: string
+  previous?: string
+  tree?: unknown
+  guide?: boolean
+}
 export class Worker {
   limit: number
   child?: ChildProcessWithoutNullStreams
   count = 0
   starts = 0
+  boot_ms = 0
+  boot_cpu = 0
   last = ''
   private queue = Promise.resolve()
   private pending?: { resolve: (v: any) => void; reject: (e: Error) => void }
@@ -68,7 +77,10 @@ export class Worker {
         this.pending?.reject(Error('engine_protocol'))
       }
     })
-    if (!(await this.receive(60000)).ready) throw Error('engine_protocol')
+    const ready = await this.receive(60000)
+    this.boot_ms = ready.boot
+    this.boot_cpu = ready.cpu
+    if (!ready.ready) throw Error('engine_protocol')
   }
   private receive(timeout: number) {
     return new Promise<any>((resolve, reject) => {
@@ -125,7 +137,9 @@ export class Worker {
         if (this.count >= this.limit) await this.retire()
         if (!this.child) await this.boot()
         const edit = !!(q.tree && q.previous && digest(q.previous) === this.last)
-        const request = edit ? { op: 'edit', tree: q.tree } : { op: q.op, xml: q.xml, guide: q.guide }
+        const request = edit
+          ? { op: 'edit', tree: q.tree, baseline: q.baseline }
+          : { op: q.op, xml: q.xml, guide: q.guide }
         const reply = this.receive(timeout)
         this.child!.stdin.write(JSON.stringify(request) + '\n')
         const v = await reply
