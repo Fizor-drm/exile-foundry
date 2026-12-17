@@ -3,6 +3,7 @@ export const defaults = {
   evaluations: 100,
   normal_ms: 30000,
   worker_limit: 40,
+  rss_limit_bytes: 1.5*1024**3,
   timeout_ms: 15000,
   roll: 50,
 } as const
