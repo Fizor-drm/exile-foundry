@@ -14,7 +14,7 @@ function load() {
 try {
   const index = await catalog('.local', lock.commit, () => w.request({ op: 'index' }, 60000))
   const b = read({ input: readFileSync('tests/fixtures/complex.xml', 'utf8') }, index)
-  const samples = [],
+  const samples: Array<Record<string,unknown> & {baseline:boolean}> = [],
     expected = new Map()
   const started = new Date()
   for (const baseline of [true, false]) {
@@ -57,14 +57,10 @@ try {
       })
       if (!expected.has(i % 2)) expected.set(i % 2, v.stats)
       assert.deepEqual(v.stats, expected.get(i % 2))
-      if (v.method === 'full' && i % 2 === 0) {
-        // Enable an independent full reference for the other state in the companion benchmark.
-        assert.equal(v.stats.Str, expected.get(0).Str)
-      }
     }
     const sum = Object.fromEntries(
       ['ms', 'write', 'validate', 'boot', 'bootCpu', 'tree', 'engine', 'output', 'cpu', 'ipc'].map(
-        (k) => [k, samples.filter((s) => s.baseline === baseline).reduce((n, s) => n + s[k], 0)],
+        (k) => [k, samples.filter((s) => s.baseline === baseline).reduce((n, s) => n + Number(s[k]), 0)],
       ),
     )
     console.log(baseline, sum)
