@@ -31,6 +31,8 @@ const descriptions: Record<Name, string> = {
   job_result: 'Read results or request partial results while running.',
   job_cancel: 'Discard the running job and interrupt its search worker.',
   build_search: 'Search pinned PoB2 by name or ID. Empty query lists a page.',
+  build_define_unique:
+    'Save English unique item text for reuse by name. Fixed values are literal, median is a supplied assumption. Bundled definitions take precedence unless origin is manual.',
   build_unique_info:
     'Look up a unique by exact name or category:id. Generated items cannot be equipped by template.',
   build_market_capability: 'Documented market capabilities. Currency history is not equipment pricing.',
@@ -41,9 +43,9 @@ const descriptions: Record<Name, string> = {
   build_set_tree:
     'Replace with connected nodes, add via shortest paths, or remove. Set 0 is common. Cascade must be explicit.',
   build_set_skills:
-    'Replace all groups. Main is 1-based. Gem name or catalog ID. Specify levels explicitly.',
+    'Replace all groups. Main is 1-based. Gem name or catalog ID. Specify levels explicitly. For item skills set granted_by to the slot.',
   build_set_gear:
-    'Patch named slots (passive rare jewels use Jewel <node ID>) with unique (roll percentile 0–100), manual rare text, template or explicit empty.',
+    'Patch named slots (passive rare jewels use Jewel <node ID>) with unique (roll percentile 0–100), manual rare or unique text, template or explicit empty.',
   build_set_config:
     'Patch PoB conditions with evidence. Boss profiles set Pinnacle. No speculative buffs.',
   build_apply_candidate: 'Atomically apply a candidate patch against its source build_id and revision.',
@@ -71,6 +73,7 @@ try {
   const index = await catalog(resolve(root, '.local'), lock.commit, () =>
     pool.interactive.request({ op: 'index' }, 60000),
   )
+  index.manual.load(resolve(root, '.local/manual-uniques.json'), index)
   const service = new Service(index, pool.interactive, market, pool.search)
   server.onclose = () => {
     service.shutdown()

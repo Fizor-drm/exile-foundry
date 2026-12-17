@@ -6,6 +6,7 @@ export type Hypothesis = Input<'build_test_hypothesis'>['hypothesis']
 type Status = 'supported' | 'conditional' | 'unsupported' | 'inconclusive'
 function diagnostics(t: Trial) {
   return {
+    calculation_scope: t.audit.calculation_scope,
     issues: t.audit.issues,
     disabled_slots: inactive(t.state, t.result),
     unsupported_mechanics: t.audit.unsupported_mechanics,
@@ -30,9 +31,11 @@ export async function evidence(e: Evaluation, h: Hypothesis, base?: Trial) {
     metric: string
     with: ReturnType<typeof observed> | null
     without: ReturnType<typeof observed> | null
+    partial_delta: number | null
     delta: number | null
     relative: number | null
     contributes: boolean | null
+    reasons: string[]
     reason: string | null
     errors: unknown[]
     intervention: Hypothesis['comparisons'][number]
@@ -66,9 +69,11 @@ export async function evidence(e: Evaluation, h: Hypothesis, base?: Trial) {
             ? 'unsupported_mechanics'
             : x == null || y == null
               ? 'missing_metric'
-              : on.key === off.key
-                ? 'no_intervention'
-                : null
+              : pair.unverified_conditions?.length
+                ? 'config_unverified'
+                : on.key === off.key
+                  ? 'no_intervention'
+                  : null
     const delta = reason ? null : x! - y!
     const relative = delta == null || x === 0 ? null : delta / Math.abs(x!)
     const contributes = delta === null ? null : delta > 0 && (relative === null || relative > 0.01)
@@ -78,10 +83,24 @@ export async function evidence(e: Evaluation, h: Hypothesis, base?: Trial) {
       metric,
       with: a ?? null,
       without: b ?? null,
+      partial_delta:
+        (reason === 'unsupported_mechanics' || reason === 'config_unverified') && x != null && y != null
+          ? x - y
+          : null,
       delta,
       relative,
       contributes,
       reason,
+      reasons: [
+        ...new Set([
+          ...(reason ? [reason] : []),
+          ...(pair.unverified_conditions?.length ? ['config_unverified'] : []),
+          ...e.rejected.slice(from).map((v) => (v as { code: string }).code),
+          ...(a?.unsupported_mechanics.length || b?.unsupported_mechanics.length
+            ? ['unsupported_mechanics']
+            : []),
+        ]),
+      ],
       errors: e.rejected.slice(from),
       intervention: pair,
     })

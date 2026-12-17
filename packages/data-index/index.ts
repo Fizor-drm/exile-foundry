@@ -1,3 +1,4 @@
+import { ManualStore } from './manual.ts'
 import { Mechanics } from './mechanics.ts'
 import { Failure, check, type Input } from '../build-service/contracts.ts'
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs'
@@ -64,6 +65,7 @@ export async function catalog(dir: string, commit: string, generate: () => Promi
   return idx
 }
 export class Index {
+  manual = new ManualStore()
   mechanics: Mechanics
   db: Catalog
   nodes: Map<number, Passive>
@@ -112,7 +114,10 @@ export class Index {
       class: d.classes,
       ascendancy: d.classes.flatMap((c) => c.ascendancies.map((a) => ({ ...a, class: c.name }))),
       gem: d.gems,
-      unique: d.uniques.map(({ raw, ...v }) => v),
+      unique: [
+        ...d.uniques.map(({ raw, ...v }) => ({ ...v, origin: 'bundled' })),
+        ...this.manual.list(),
+      ],
       node: d.nodes,
       quest: d.quests,
       config: Object.entries(d.config).map(([name, v]) => ({ name, ...v })),

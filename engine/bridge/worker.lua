@@ -74,11 +74,15 @@ local function calculate(q)
     for name,slot in pairs(tab.slots) do
         local item=tab.items[slot.selItemId]
         if item then
-            local unknown={}
-            for _,line in ipairs(item.explicitModLines or {}) do
-                if line.extra and item:CheckModLineVariant(line) then table.insert(unknown,line.line) end
+            local unknown,parsed={},{}
+            for _,lines in ipairs({item.implicitModLines or {},item.explicitModLines or {},item.enchantModLines or {},item.runeModLines or {}}) do
+                for _,line in ipairs(lines) do
+                    if item:CheckModLineVariant(line) then
+                        table.insert(line.extra and unknown or parsed,line.line)
+                    end
+                end
             end
-            r.gear[name]={active=not not active[item],unsupported=unknown,variant=item.variant,name=item.name,rarity=item.rarity,level=item.requirements.level,
+            r.gear[name]={active=not not active[item],parsed=parsed,unsupported=unknown,variant=item.variant,name=item.name,rarity=item.rarity,level=item.requirements.level,
                 valid=not not (item.base and tab:IsItemValidForSlot(item,name)),base=item.base and item.base.name}
         end
     end
@@ -87,7 +91,7 @@ local function calculate(q)
         for j,g in ipairs(group.gemList) do
             local e=g.gemData and g.gemData.grantedEffect
             local level=e and e.levels and e.levels[g.level]
-            gems[j]={name=g.gemData and g.gemData.name,level=g.level,required=level and level.levelRequirement}
+            gems[j]={source=group.source,slot=group.slot,name=g.gemData and g.gemData.name,level=g.level,required=g.fromItem and 0 or (level and level.levelRequirement)}
         end
         r.gemLevels[i]=gems
     end

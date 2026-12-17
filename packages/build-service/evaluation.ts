@@ -109,7 +109,13 @@ export function summarize(
     gear_assumptions: Object.fromEntries(
       Object.entries(t.state.gear).map(([k, g]) => [
         k,
-        { source: g.source, roll: g.roll, variant: g.variant },
+        {
+          source: g.source,
+          roll: g.roll,
+          variant: g.variant,
+          definition: g.definition,
+          roll_policy: g.roll_policy,
+        },
       ]),
     ),
   }

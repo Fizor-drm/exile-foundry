@@ -1,3 +1,4 @@
+import { resolveManual, parseUnique } from '../data-index/manual.ts'
 import {
   check,
   defaults,
@@ -167,6 +168,16 @@ function applyGear(b: BuildState, index: Index, gear: Input<'build_set_gear'>['g
       continue
     }
     if (v.kind === 'unique') {
+      const manual = resolveManual(index, v.name, v.origin)
+      if (manual) {
+        check(
+          v.variant === undefined && (v.roll === undefined || v.roll === manual.roll),
+          'invalid_item',
+          'Manual rolls are literal. Supply a new item text for different values.',
+        )
+        b.gear[slot] = { ...manual, definition: manual.id }
+        continue
+      }
       const u = index.unique(v.name)
       check(u.searchable, 'unsupported_mechanics', v.name)
       const roll = v.roll ?? defaults.roll
@@ -204,6 +215,11 @@ function applyGear(b: BuildState, index: Index, gear: Input<'build_set_gear'>['g
           .join('\n')
       b.gear[slot] = { raw, source: 'template', roll, variant, variantIndex }
     } else {
+      if (v.kind === 'manual' && /^Rarity: Unique\r?$/im.test(v.text.trim())) {
+        const manual = parseUnique({ text: v.text }, index)
+        b.gear[slot] = { ...manual, definition: manual.id }
+        continue
+      }
       if (v.kind === 'template')
         check(![v.base, ...v.mods].some((s) => /[\r\n]/.test(s)), 'invalid_item', slot)
       const raw =

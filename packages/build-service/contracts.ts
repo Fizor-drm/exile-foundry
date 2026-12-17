@@ -75,6 +75,7 @@ const gem = z.strictObject({
   enabled: z.boolean().optional(),
 })
 const group = z.strictObject({
+  granted_by: name.optional(),
   gems: z.array(gem).min(1).max(12),
   enabled: z.boolean().optional(),
   sets: z.array(id.max(3)).min(1).optional(),
@@ -82,6 +83,7 @@ const group = z.strictObject({
 const piece = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('unique'),
+    origin: z.enum(['bundled', 'manual']).optional(),
     name,
     roll: z.number().min(0).max(100).optional(),
     variant: name.optional(),
@@ -142,11 +144,12 @@ const source = z.enum(['unique', 'passive', 'skill', 'ascendancy', 'keystone'])
 const role = z.enum(['generator', 'consumer', 'trigger', 'frequency', 'related'])
 const comparison = z.strictObject({
   label: name,
+  unverified_conditions: z.array(name).max(12).optional(),
   kind: z.enum(['unique', 'keystone', 'charge', 'buff', 'trigger', 'weapon', 'skill']),
   with: change.optional(),
   without: change,
   metric: z
-    .enum(['CombinedDPS', 'TotalEHP', 'Speed', 'ManaRegenRecovery', 'SpiritUnreserved'])
+    .enum(['CombinedDPS', 'TotalDPS', 'TotalEHP', 'Speed', 'ManaRegenRecovery', 'SpiritUnreserved'])
     .optional(),
 })
 const hypothesis = z.strictObject({
@@ -254,7 +257,11 @@ export const schemas = {
     limit: id.max(100).optional(),
     offset: z.int().nonnegative().optional(),
   }),
-  build_unique_info: z.strictObject({ name }),
+  build_define_unique: z.strictObject({
+    text: z.string().min(1).max(32000),
+    roll_policy: z.enum(['fixed', 'median']).optional(),
+  }),
+  build_unique_info: z.strictObject({ name, origin: z.enum(['bundled', 'manual']).optional() }),
   build_market_capability: z.strictObject({}),
   build_price_check: z.strictObject({ item: name }),
   build_create: z.strictObject({
@@ -282,6 +289,9 @@ export type Input<K extends Tool> = z.infer<(typeof schemas)[K]>
 export type Change = z.infer<typeof change>
 export type Allocation = z.infer<typeof allocation> & { set: number; auto?: boolean }
 export type Gear = {
+  definition?: string
+  roll_policy?: 'fixed' | 'median'
+  grants?: { name: string; level: number | null }[]
   raw: string
   slotOptions?: Record<string, unknown>
   variantIndex?: number
@@ -332,11 +342,12 @@ export type EngineResult = {
       active: boolean
       valid: boolean
       variant?: number
+      parsed: string[]
       unsupported: string[]
       level?: number
     }
   >
-  gemLevels: { name: string; level: number; required?: number }[][]
+  gemLevels: { source?: string; slot?: string; name: string; level: number; required?: number }[][]
   guide?: {
     passives: { id: string; weapon_set?: number }[]
     skills: { id: string }[]
@@ -360,7 +371,7 @@ export type Envelope = {
   config_scenario: string | null
   gear_assumptions: {
     roll_policy: string
-    slots: Record<string, { source: Source; roll: number | null; variant?: string }>
+    slots: Record<string, Pick<Gear, 'source' | 'roll' | 'variant' | 'definition' | 'roll_policy'>>
   }
   price: null
   price_source: null

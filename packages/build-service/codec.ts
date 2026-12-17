@@ -166,12 +166,16 @@ export function read(i: Input<'build_import'>, index: Index): BuildState {
     })
   const groups: Group[] = list(skills?.Skill).map(({ Gem, ...extra }) => ({
     extra,
+    granted_by:
+      extra['@_source']?.startsWith('Item:') && gear[extra['@_slot']]?.raw.match(/^Rarity: UNIQUE/i)
+        ? extra['@_slot']
+        : undefined,
     enabled: extra['@_enabled'] !== 'false',
     sets: [1, 2, 3].filter((s) => extra['@_set' + s] !== 'false'),
     gems: list(Gem).map((t) => {
       const gem = index.db.gems.find(
         (g) =>
-          g.gameId === t['@_gemId'] &&
+          (g.gameId === t['@_gemId'] || g.id === t['@_gemId']) &&
           g.name === t['@_nameSpec'] &&
           (!t['@_variantId'] || g.variantId === t['@_variantId']),
       )
@@ -260,8 +264,18 @@ export function write(b: BuildState, index: Index) {
       slot.startsWith('Jewel ') ? [{ '@_nodeId': slot.slice(6), '@_itemId': i + 1 }] : [],
     ),
   }
+  function granted(g: Group) {
+    if (!g.granted_by) return {}
+    const slot = g.granted_by
+    const piece = b.gear[slot]
+    check(piece, 'missing_granted_skill', slot)
+    const [, name, base] = piece.raw.split(/\r?\n/)
+    const id = slots.findIndex(([key]) => key === slot) + 1
+    return { '@_slot': slot, '@_source': 'Item:' + id + ':' + name + ', ' + base }
+  }
   const groups = b.groups.map((g) => ({
     ...g.extra,
+    ...granted(g),
     '@_enabled': g.enabled ?? true,
     '@_mainActiveSkill': g.extra?.['@_mainActiveSkill'] ?? 1,
     ...Object.fromEntries([1, 2, 3].map((i) => ['@_set' + i, g.sets?.includes(i) ?? true])),

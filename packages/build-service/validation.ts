@@ -54,6 +54,13 @@ export function validate(
     'weapon_set_locked',
     'AdditionalWeaponSet required',
   )
+  if (r.weaponSets < 3)
+    check(
+      !Object.keys(b.gear).some((k) => k.endsWith(' Set 3')) &&
+        !b.groups.some((g) => g.sets?.length === 1 && g.sets[0] === 3),
+      'weapon_set_locked',
+      'AdditionalWeaponSet required',
+    )
   for (const [slot, piece] of Object.entries(b.gear)) {
     const item = r.gear[slot]
     if (slot.startsWith('Jewel '))
@@ -66,6 +73,24 @@ export function validate(
         slot,
       )
     check(item?.valid, 'invalid_item', slot)
+    if (piece.definition) {
+      check(item.rarity === 'UNIQUE' && item.base === piece.raw.split('\n')[2], 'invalid_item', slot)
+      for (const grant of piece.grants ?? []) {
+        check(
+          r.gemLevels.some((group) =>
+            group.some(
+              (g) =>
+                g.slot === slot &&
+                g.source?.startsWith('Item:') &&
+                g.name === grant.name &&
+                (grant.level === null || grant.level === g.level),
+            ),
+          ),
+          'missing_granted_skill',
+          grant.name,
+        )
+      }
+    }
     if (piece.variantIndex) check(piece.variantIndex === item.variant, 'invalid_variant', slot)
     if (piece.source !== 'user_provided')
       check(item.rarity === (piece.roll == null ? 'RARE' : 'UNIQUE'), 'invalid_item', slot)
@@ -74,6 +99,12 @@ export function validate(
   b.groups.forEach((group, i) =>
     group.gems.forEach((gem, j) => {
       const result = r.gemLevels[i]?.[j]
+      if (group.granted_by && j === 0)
+        check(
+          result?.source?.startsWith('Item:') && result.slot === group.granted_by,
+          'missing_granted_skill',
+          gem.name,
+        )
       check(
         result?.name === index.gem(gem.name).name && result.level === gem.level,
         'invalid_gem',
@@ -120,6 +151,9 @@ export function validate(
     points,
     issues,
     unsupported_mechanics,
+    calculation_scope: unsupported_mechanics.length ? 'parsed_mods_only' : 'pob_recalculation',
+    parsed_mods: Object.fromEntries(Object.entries(r.gear).map(([slot, v]) => [slot, v.parsed])),
+    granted_skills: r.gemLevels.flatMap((group) => group.filter((g) => g.source?.startsWith('Item:'))),
     resistance_deficits: weak,
     warnings: [
       ...r.warnings,

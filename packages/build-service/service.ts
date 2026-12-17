@@ -1,3 +1,4 @@
+import { resolveManual } from '../data-index/manual.ts'
 import { Jobs } from './jobs.ts'
 import type { SearchWorker } from './evaluation.ts'
 import { randomUUID } from 'node:crypto'
@@ -49,12 +50,17 @@ export class Service {
       pob_version: this.index.db.commit,
       config_scenario: b?.scenario ?? null,
       gear_assumptions: {
-        roll_policy: 'unique percentile ' + defaults.roll + ' unless specified, imported as supplied',
+        roll_policy:
+          'unique percentile ' +
+          defaults.roll +
+          ' unless specified, manual and imported values as supplied',
         slots: Object.fromEntries(
-          Object.entries(b?.gear ?? {}).map(([k, { source, roll, variant }]) => [
-            k,
-            { source, roll, variant },
-          ]),
+          Object.entries(b?.gear ?? {}).map(
+            ([k, { source, roll, variant, definition, roll_policy }]) => [
+              k,
+              { source, roll, variant, definition, roll_policy },
+            ],
+          ),
         ),
       },
       price: null,
@@ -135,8 +141,19 @@ export class Service {
         return this.jobs.read(args.job_id, tool, tool === 'job_result' && args.partial)
       case 'build_search':
         return { data: index.search(args) }
-      case 'build_unique_info':
-        return { data: { ...index.unique(args.name), price: null, price_source: null } }
+      case 'build_define_unique': {
+        const item = index.manual.define(args, index)
+        return {
+          data: { ...item, default_origin: resolveManual(index, item.name) ? 'manual' : 'bundled' },
+        }
+      }
+      case 'build_unique_info': {
+        const manual = resolveManual(index, args.name, args.origin)
+        if (manual) return { data: manual }
+        return {
+          data: { ...index.unique(args.name), origin: 'bundled', price: null, price_source: null },
+        }
+      }
       case 'build_market_capability':
         return { data: this.market }
       case 'build_price_check':
@@ -168,7 +185,14 @@ export class Service {
           guide: tool === 'build_export' && args.format === 'build',
         })
         const audit = validate(b, result, index, 'interactive')
-        if (tool === 'build_export') return { data: exportBuild(args.format, b, result, index) }
+        if (tool === 'build_export')
+          return {
+            data: {
+              ...exportBuild(args.format, b, result, index),
+              unsupported_mechanics: audit.unsupported_mechanics,
+              calculation_scope: audit.calculation_scope,
+            },
+          }
         return { data: tool === 'build_audit' ? audit : { metrics: metrics(result), audit, state: b } }
       }
     }
