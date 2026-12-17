@@ -1,0 +1,20 @@
+Item Class: Two Hand Swords
+Rarity: Unique
+Oro's Sacrifice
+Twilight Longsword
+--------
+Requirements:
+Level: 54
+Strength: 62
+Dexterity: 44
+--------
+Grants Skill: Level 15 Infernal Step
+--------
+Bejewelled (implicit)
+--------
+No Physical Damage
+Adds 251 to 371 Fire Damage
+18% increased Attack Speed
+Hits with this Weapon always Ignite targets that are on Full Life
+Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame
+Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame

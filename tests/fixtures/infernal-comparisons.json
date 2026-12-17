@@ -32,9 +32,10 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             },
             {
               "gems": [
@@ -50,7 +51,9 @@
       "without": {
         "gear": {
           "Weapon 1": {
-            "kind": "empty"
+            "kind": "template",
+            "base": "Twilight Longsword",
+            "mods": []
           }
         },
         "skills": {
@@ -67,14 +70,6 @@
             {
               "gems": [
                 {
-                  "name": "Infernal Step",
-                  "level": 1
-                }
-              ]
-            },
-            {
-              "gems": [
-                {
                   "name": "Engage",
                   "level": 1
                 }
@@ -82,7 +77,11 @@
             }
           ]
         }
-      }
+      },
+      "unverified_conditions": [
+        "Sacrificial Flame stack count and self-damage",
+        "Frenzy charge generation rate"
+      ]
     },
     {
       "label": "Infernal Step Oro on/off",
@@ -109,9 +108,10 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             },
             {
               "gems": [
@@ -127,7 +127,9 @@
       "without": {
         "gear": {
           "Weapon 1": {
-            "kind": "empty"
+            "kind": "template",
+            "base": "Twilight Longsword",
+            "mods": []
           }
         },
         "skills": {
@@ -145,9 +147,10 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             },
             {
               "gems": [
@@ -159,16 +162,26 @@
             }
           ]
         }
-      }
+      },
+      "unverified_conditions": [
+        "Sacrificial Flame stack count and self-damage",
+        "Frenzy charge generation rate"
+      ],
+      "metric": "TotalDPS"
     },
     {
       "label": "Engage + Greentusk / Infernal Step",
       "kind": "charge",
       "with": {
         "gear": {
-          "Gloves": {
+          "Weapon 2": {
             "kind": "unique",
             "name": "Greentusk"
+          },
+          "Weapon 1": {
+            "kind": "template",
+            "base": "Sanctuary Sword",
+            "mods": []
           }
         },
         "skills": {
@@ -215,13 +228,19 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             }
           ]
         }
-      }
+      },
+      "unverified_conditions": [
+        "Sacrificial Flame stack count and self-damage",
+        "Frenzy charge generation rate",
+        "Parried application and consumption by weapon hand"
+      ]
     },
     {
       "label": "Combined / Infernal Step",
@@ -232,7 +251,7 @@
             "kind": "unique",
             "name": "Oro's Sacrifice"
           },
-          "Gloves": {
+          "Weapon 2": {
             "kind": "unique",
             "name": "Greentusk"
           }
@@ -252,9 +271,10 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             },
             {
               "gems": [
@@ -263,6 +283,14 @@
                   "level": 1
                 }
               ]
+            }
+          ]
+        },
+        "tree": {
+          "action": "add",
+          "nodes": [
+            {
+              "id": 32349
             }
           ]
         }
@@ -289,13 +317,19 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             }
           ]
         }
-      }
+      },
+      "unverified_conditions": [
+        "Sacrificial Flame stack count and self-damage",
+        "Frenzy charge generation rate",
+        "Parried application and consumption by weapon hand"
+      ]
     },
     {
       "label": "Combined / Engage + Greentusk",
@@ -306,7 +340,7 @@
             "kind": "unique",
             "name": "Oro's Sacrifice"
           },
-          "Gloves": {
+          "Weapon 2": {
             "kind": "unique",
             "name": "Greentusk"
           }
@@ -326,9 +360,10 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             },
             {
               "gems": [
@@ -339,13 +374,26 @@
               ]
             }
           ]
+        },
+        "tree": {
+          "action": "add",
+          "nodes": [
+            {
+              "id": 32349
+            }
+          ]
         }
       },
       "without": {
         "gear": {
-          "Gloves": {
+          "Weapon 2": {
             "kind": "unique",
             "name": "Greentusk"
+          },
+          "Weapon 1": {
+            "kind": "template",
+            "base": "Sanctuary Sword",
+            "mods": []
           }
         },
         "skills": {
@@ -369,7 +417,12 @@
             }
           ]
         }
-      }
+      },
+      "unverified_conditions": [
+        "Sacrificial Flame stack count and self-damage",
+        "Frenzy charge generation rate",
+        "Parried application and consumption by weapon hand"
+      ]
     },
     {
       "label": "Giant's Blood dual wield / single",
@@ -408,9 +461,10 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             },
             {
               "gems": [
@@ -445,9 +499,10 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             },
             {
               "gems": [
@@ -459,7 +514,11 @@
             }
           ]
         }
-      }
+      },
+      "unverified_conditions": [
+        "Sacrificial Flame stack count and self-damage",
+        "Frenzy charge generation rate"
+      ]
     },
     {
       "label": "Weapon sets / single",
@@ -502,12 +561,13 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
               ],
               "sets": [
                 3
-              ]
+              ],
+              "granted_by": "Weapon 1 Set 3"
             },
             {
               "gems": [
@@ -545,9 +605,10 @@
               "gems": [
                 {
                   "name": "Infernal Step",
-                  "level": 1
+                  "level": 15
                 }
-              ]
+              ],
+              "granted_by": "Weapon 1"
             },
             {
               "gems": [
@@ -559,7 +620,11 @@
             }
           ]
         }
-      }
+      },
+      "unverified_conditions": [
+        "Sacrificial Flame stack count and self-damage",
+        "Frenzy charge generation rate"
+      ]
     }
   ]
 }

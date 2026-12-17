@@ -1,0 +1,1603 @@
+{
+  "commit": "3d6df1a6600976d50131baa5698e606f31e51db5",
+  "params": {
+    "class": "Warrior",
+    "level": 95,
+    "progression": {
+      "act": 1,
+      "quests": [],
+      "ascendancy_points": 0
+    },
+    "gear": {
+      "Helmet": {
+        "kind": "template",
+        "base": "Twig Circlet",
+        "mods": [
+          "+200 to Strength",
+          "+150 to Dexterity",
+          "+50 to Intelligence"
+        ]
+      }
+    }
+  },
+  "definitions": [
+    {
+      "text": "Item Class: Two Hand Swords\nRarity: Unique\nOro's Sacrifice\nTwilight Longsword\n--------\nRequirements:\nLevel: 54\nStrength: 62\nDexterity: 44\n--------\nGrants Skill: Level 15 Infernal Step\n--------\nBejewelled (implicit)\n--------\nNo Physical Damage\nAdds 251 to 371 Fire Damage\n18% increased Attack Speed\nHits with this Weapon always Ignite targets that are on Full Life\nGain 12% of Damage as Extra Fire Damage per Sacrificial Flame\nGain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame",
+      "source": "user_provided",
+      "roll_policy": "median"
+    },
+    {
+      "text": "Item Class: One Hand Swords\nRarity: Unique\nGreentusk\nSanctuary Sword\n--------\nRequirements:\nLevel: 10\nStrength: 11\nDexterity: 15\n--------\nParried lasts for an additional +1 second (implicit)\n--------\nAdds 11 to 15 Physical Damage\n11% increased Attack Speed\n+11 to Dexterity\nEngage applies Parried on Hit while in Off-hand\nHits do not remove the Parried Debuff while in your Main Hand\nAll Hits count as Consuming the Parried Debuff while in your Main Hand",
+      "source": "user_provided",
+      "roll_policy": "fixed"
+    }
+  ],
+  "config_available": [
+    "useFrenzyCharges",
+    "overrideFrenzyCharges",
+    "conditionGainedFrenzyChargeRecently",
+    "conditionParriedRecently"
+  ],
+  "evaluations": 10,
+  "cache_hits": 5,
+  "price": null,
+  "price_source": null,
+  "evidence": {
+    "hypothesis_id": "eviscerate-infernal-step",
+    "interaction": "Maximum Sacrificial Flames and Frenzy supply for Eviscerate",
+    "status": "inconclusive",
+    "comparisons": [
+      {
+        "label": "Eviscerate Oro on/off",
+        "kind": "unique",
+        "metric": "CombinedDPS",
+        "with": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 439.4712,
+              "combined_dps": 443.34553670068
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 24.864,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.072,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "without": {
+          "calculation_scope": "pob_recalculation",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 22.2796875,
+              "combined_dps": 22.2796875
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 21,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 1.75,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "partial_delta": 421.06584920067996,
+        "delta": null,
+        "relative": null,
+        "contributes": null,
+        "reason": "unsupported_mechanics",
+        "reasons": [
+          "unsupported_mechanics",
+          "config_unverified"
+        ],
+        "errors": [],
+        "intervention": {
+          "label": "Eviscerate Oro on/off",
+          "unverified_conditions": [
+            "Sacrificial Flame stack count and self-damage",
+            "Frenzy charge generation rate"
+          ],
+          "kind": "unique",
+          "with": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              }
+            }
+          },
+          "without": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "template",
+                "base": "Twilight Longsword",
+                "mods": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "label": "Infernal Step Oro on/off",
+        "kind": "unique",
+        "metric": "TotalDPS",
+        "with": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 404.71599,
+              "combined_dps": 558.075
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 0,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 0.7252,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 2
+        },
+        "without": null,
+        "partial_delta": null,
+        "delta": null,
+        "relative": null,
+        "contributes": null,
+        "reason": "comparison_unavailable",
+        "reasons": [
+          "comparison_unavailable",
+          "config_unverified",
+          "missing_granted_skill",
+          "unsupported_mechanics"
+        ],
+        "errors": [
+          {
+            "label": "Infernal Step Oro on/off",
+            "code": "missing_granted_skill",
+            "message": "Infernal Step",
+            "hint": "入力と現在の revision を確認してください"
+          }
+        ],
+        "intervention": {
+          "label": "Infernal Step Oro on/off",
+          "unverified_conditions": [
+            "Sacrificial Flame stack count and self-damage",
+            "Frenzy charge generation rate"
+          ],
+          "kind": "unique",
+          "with": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 2
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              }
+            }
+          },
+          "without": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 2
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "template",
+                "base": "Twilight Longsword",
+                "mods": []
+              }
+            }
+          },
+          "metric": "TotalDPS"
+        }
+      },
+      {
+        "label": "Engage + Greentusk / Infernal Step",
+        "kind": "charge",
+        "metric": "CombinedDPS",
+        "with": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 2",
+              "mod": "Parried lasts for an additional +1 second"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Engage applies Parried on Hit while in Off-hand"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Hits do not remove the Parried Debuff while in your Main Hand"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "All Hits count as Consuming the Parried Debuff while in your Main Hand"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 7.429775122549,
+              "combined_dps": 7.429775122549
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 25.633725490196,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.1361437908497,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "without": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 439.4712,
+              "combined_dps": 443.34553670068
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 24.864,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.072,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "partial_delta": -435.91576157813097,
+        "delta": null,
+        "relative": null,
+        "contributes": null,
+        "reason": "unsupported_mechanics",
+        "reasons": [
+          "unsupported_mechanics",
+          "config_unverified"
+        ],
+        "errors": [],
+        "intervention": {
+          "label": "Engage + Greentusk / Infernal Step",
+          "unverified_conditions": [
+            "Sacrificial Flame stack count and self-damage",
+            "Frenzy charge generation rate",
+            "Parried application and consumption by weapon hand"
+          ],
+          "kind": "charge",
+          "with": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 2": {
+                "kind": "unique",
+                "name": "Greentusk"
+              },
+              "Weapon 1": {
+                "kind": "template",
+                "base": "Sanctuary Sword",
+                "mods": []
+              }
+            }
+          },
+          "without": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              }
+            }
+          }
+        }
+      },
+      {
+        "label": "Combined / Infernal Step",
+        "kind": "charge",
+        "metric": "CombinedDPS",
+        "with": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Parried lasts for an additional +1 second"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Engage applies Parried on Hit while in Off-hand"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Hits do not remove the Parried Debuff while in your Main Hand"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "All Hits count as Consuming the Parried Debuff while in your Main Hand"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 233.9394868932,
+              "combined_dps": 238.14623674318
+            },
+            "defence": {
+              "ehp": 1429.0640394089,
+              "life": 1441,
+              "es": 19,
+              "physical_max_hit": 1460,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 25.910058252427,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.1591715210356,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "without": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 439.4712,
+              "combined_dps": 443.34553670068
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 24.864,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.072,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "partial_delta": -205.1992999575,
+        "delta": null,
+        "relative": null,
+        "contributes": null,
+        "reason": "unsupported_mechanics",
+        "reasons": [
+          "unsupported_mechanics",
+          "config_unverified"
+        ],
+        "errors": [],
+        "intervention": {
+          "label": "Combined / Infernal Step",
+          "unverified_conditions": [
+            "Sacrificial Flame stack count and self-damage",
+            "Frenzy charge generation rate",
+            "Parried application and consumption by weapon hand"
+          ],
+          "kind": "charge",
+          "with": {
+            "tree": {
+              "action": "add",
+              "nodes": [
+                {
+                  "id": 32349
+                }
+              ]
+            },
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              },
+              "Weapon 2": {
+                "kind": "unique",
+                "name": "Greentusk"
+              }
+            }
+          },
+          "without": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              }
+            }
+          }
+        }
+      },
+      {
+        "label": "Combined / Engage + Greentusk",
+        "kind": "charge",
+        "metric": "CombinedDPS",
+        "with": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Parried lasts for an additional +1 second"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Engage applies Parried on Hit while in Off-hand"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Hits do not remove the Parried Debuff while in your Main Hand"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "All Hits count as Consuming the Parried Debuff while in your Main Hand"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 233.9394868932,
+              "combined_dps": 238.14623674318
+            },
+            "defence": {
+              "ehp": 1429.0640394089,
+              "life": 1441,
+              "es": 19,
+              "physical_max_hit": 1460,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 25.910058252427,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.1591715210356,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "without": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 2",
+              "mod": "Parried lasts for an additional +1 second"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Engage applies Parried on Hit while in Off-hand"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Hits do not remove the Parried Debuff while in your Main Hand"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "All Hits count as Consuming the Parried Debuff while in your Main Hand"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 7.429775122549,
+              "combined_dps": 7.429775122549
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 25.633725490196,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.1361437908497,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "partial_delta": 230.716461620631,
+        "delta": null,
+        "relative": null,
+        "contributes": null,
+        "reason": "unsupported_mechanics",
+        "reasons": [
+          "unsupported_mechanics",
+          "config_unverified"
+        ],
+        "errors": [],
+        "intervention": {
+          "label": "Combined / Engage + Greentusk",
+          "unverified_conditions": [
+            "Sacrificial Flame stack count and self-damage",
+            "Frenzy charge generation rate",
+            "Parried application and consumption by weapon hand"
+          ],
+          "kind": "charge",
+          "with": {
+            "tree": {
+              "action": "add",
+              "nodes": [
+                {
+                  "id": 32349
+                }
+              ]
+            },
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              },
+              "Weapon 2": {
+                "kind": "unique",
+                "name": "Greentusk"
+              }
+            }
+          },
+          "without": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 2": {
+                "kind": "unique",
+                "name": "Greentusk"
+              },
+              "Weapon 1": {
+                "kind": "template",
+                "base": "Sanctuary Sword",
+                "mods": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "label": "Giant's Blood dual wield / single",
+        "kind": "weapon",
+        "metric": "CombinedDPS",
+        "with": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 2",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 439.4712,
+              "combined_dps": 443.34553670068
+            },
+            "defence": {
+              "ehp": 1429.0640394089,
+              "life": 1441,
+              "es": 19,
+              "physical_max_hit": 1460,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 24.864,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.072,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "without": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 439.4712,
+              "combined_dps": 443.34553670068
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 24.864,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.072,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "partial_delta": 0,
+        "delta": null,
+        "relative": null,
+        "contributes": null,
+        "reason": "unsupported_mechanics",
+        "reasons": [
+          "unsupported_mechanics",
+          "config_unverified"
+        ],
+        "errors": [],
+        "intervention": {
+          "label": "Giant's Blood dual wield / single",
+          "unverified_conditions": [
+            "Sacrificial Flame stack count and self-damage",
+            "Frenzy charge generation rate"
+          ],
+          "kind": "weapon",
+          "with": {
+            "tree": {
+              "action": "add",
+              "nodes": [
+                {
+                  "id": 32349
+                }
+              ]
+            },
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              },
+              "Weapon 2": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              }
+            }
+          },
+          "without": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              }
+            }
+          }
+        }
+      },
+      {
+        "label": "Weapon sets / single",
+        "kind": "weapon",
+        "metric": "CombinedDPS",
+        "with": null,
+        "without": {
+          "calculation_scope": "parsed_mods_only",
+          "issues": [],
+          "disabled_slots": [],
+          "unsupported_mechanics": [
+            {
+              "slot": "Weapon 1",
+              "mod": "Bejewelled"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Hits with this Weapon always Ignite targets that are on Full Life"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame"
+            },
+            {
+              "slot": "Weapon 1",
+              "mod": "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+            }
+          ],
+          "warnings": [],
+          "metrics": {
+            "offence": {
+              "hit_dps": 439.4712,
+              "combined_dps": 443.34553670068
+            },
+            "defence": {
+              "ehp": 1571.921182266,
+              "life": 1586,
+              "es": 19,
+              "physical_max_hit": 1605,
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            },
+            "resource": {
+              "mana": 524,
+              "regen": 21,
+              "cost_per_second": 24.864,
+              "spirit": 1,
+              "unreserved": 1
+            },
+            "speed": {
+              "actions_per_second": 2.072,
+              "movement_modifier": 1
+            },
+            "price": null,
+            "operations": null,
+            "eccentricity": null,
+            "source": "PoB2 calcsTab.mainOutput"
+          },
+          "conditions": [
+            {
+              "key": "enemyIsBoss",
+              "value": "None",
+              "source": "scenario"
+            }
+          ],
+          "weapon_set": 1,
+          "main": 1
+        },
+        "partial_delta": null,
+        "delta": null,
+        "relative": null,
+        "contributes": null,
+        "reason": "comparison_unavailable",
+        "reasons": [
+          "comparison_unavailable",
+          "config_unverified",
+          "weapon_set_locked",
+          "unsupported_mechanics"
+        ],
+        "errors": [
+          {
+            "label": "Weapon sets / single",
+            "code": "weapon_set_locked",
+            "message": "AdditionalWeaponSet required",
+            "hint": "入力と現在の revision を確認してください"
+          }
+        ],
+        "intervention": {
+          "label": "Weapon sets / single",
+          "unverified_conditions": [
+            "Sacrificial Flame stack count and self-damage",
+            "Frenzy charge generation rate"
+          ],
+          "kind": "weapon",
+          "with": {
+            "tree": {
+              "action": "add",
+              "nodes": [],
+              "weapon_set": 1
+            },
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ],
+                  "sets": [
+                    1
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1 Set 3",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ],
+                  "sets": [
+                    3
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ],
+                  "sets": [
+                    2
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              },
+              "Weapon 1 Swap": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              },
+              "Weapon 1 Set 3": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              }
+            }
+          },
+          "without": {
+            "skills": {
+              "groups": [
+                {
+                  "gems": [
+                    {
+                      "name": "Eviscerate",
+                      "level": 1
+                    }
+                  ]
+                },
+                {
+                  "granted_by": "Weapon 1",
+                  "gems": [
+                    {
+                      "name": "Infernal Step",
+                      "level": 15
+                    }
+                  ]
+                },
+                {
+                  "gems": [
+                    {
+                      "name": "Engage",
+                      "level": 1
+                    }
+                  ]
+                }
+              ],
+              "main": 1
+            },
+            "gear": {
+              "Weapon 1": {
+                "kind": "unique",
+                "name": "Oro's Sacrifice"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "required_conditions": [
+      "Maximum Sacrificial Flames",
+      "Sufficient Frenzy generation outside Eviscerate",
+      "Sustain self damage"
+    ],
+    "non_contributing": [],
+    "scope": "observed metric only; caller adjudicates interaction",
+    "threshold": 0.01
+  }
+}
