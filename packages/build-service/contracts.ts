@@ -159,6 +159,7 @@ export type Change = z.infer<typeof change>
 export type Allocation = z.infer<typeof allocation> & { set: number; auto?: boolean }
 export type Gear = {
   raw: string
+  slotOptions?: Record<string, unknown>
   variantIndex?: number
   source: Source
   roll: number | null
@@ -182,6 +183,8 @@ export type BuildState = {
   scenario: z.infer<typeof scenario>
   conditions: Condition[]
   inventory?: { raw: string; extra: Record<string, unknown> }[]
+  runeSlots?: unknown
+  nodeNotes?: unknown
   customMods?: unknown
   extensions?: Record<string, unknown>
 }

@@ -142,7 +142,14 @@ export function read(i: Input<'build_import'>, index: Index): BuildState {
       String(name),
     )
     const { '#text': raw, ...extra } = item
-    gear[name] = { raw, extra, source: 'user_provided', roll: null, variant: item['@_variant'] }
+    gear[name] = {
+      raw,
+      extra,
+      slotOptions: slot,
+      source: 'user_provided',
+      roll: null,
+      variant: item['@_variant'],
+    }
   }
   const inventory = list(x.Items?.Item)
     .filter((v) => !equipped.has(Number(v['@_id'])))
@@ -188,6 +195,8 @@ export function read(i: Input<'build_import'>, index: Index): BuildState {
     main: Number(x.Build['@_mainSocketGroup'] ?? 1),
     conditions: list(config?.Input).map(getCondition),
     scenario: 'user_defined',
+    runeSlots: items?.RuneSlot,
+    nodeNotes: spec.Notes,
     customMods: config?.CustomModifierBlock,
     extensions: { Notes: x.Notes, Party: x.Party, Calcs: x.Calcs, TreeView: x.TreeView },
   }
@@ -238,6 +247,7 @@ export function write(b: BuildState, index: Index) {
     const nodes = b.tree.filter((n) => n.set === s)
     if (nodes.length) spec['WeaponSet' + s] = { '@_nodes': nodes.map((n) => n.id).join(',') }
   }
+  if (b.nodeNotes) spec.Notes = b.nodeNotes
   const slots = Object.entries(b.gear)
   const groups = b.groups.map((g) => ({
     ...g.extra,
@@ -284,7 +294,8 @@ export function write(b: BuildState, index: Index) {
         ItemSet: {
           '@_id': 1,
           '@_weaponSet': b.weapon_set,
-          Slot: slots.map(([slot], i) => ({ '@_name': slot, '@_itemId': i + 1 })),
+          Slot: slots.map(([slot, g], i) => ({ ...g.slotOptions, '@_name': slot, '@_itemId': i + 1 })),
+          RuneSlot: b.runeSlots,
         },
       },
       Config: {

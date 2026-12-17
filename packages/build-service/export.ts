@@ -21,6 +21,8 @@ export function exportBuild(
     'progression',
     'equipment_provenance',
   ])
+  if (Array.isArray(b.runeSlots) && b.runeSlots.some((s) => s['@_runeName'] !== 'None'))
+    omitted.add('rune_slots')
   if (b.inventory?.length) omitted.add('unequipped_items')
   if (b.extensions?.Notes) omitted.add('build_notes')
   const excluded = b.tree.filter((n) => n.set === 3).map((n) => n.id)
@@ -61,6 +63,8 @@ export function exportBuild(
       (s) => (s as { support_skills?: unknown[] }).support_skills ?? [],
     )
     if (mapped.length < supports.length) omitted.add('unmapped_supports')
+    if (b.groups.some((g) => g.gems.filter((v) => !index.gem(v.name).support).length > 1))
+      omitted.add('additional_active_gems')
     if (guide.skills.length < b.groups.length) omitted.add('unmapped_skill_groups')
   }
   for (const [slot, item] of Object.entries(r.gear)) {
@@ -75,6 +79,7 @@ export function exportBuild(
   if (stop) warnings.push('guide_suppressed')
   return {
     xml,
+    export_format: 'build',
     guide: stop ? null : guide,
     lossy: true,
     excluded_node_ids: excluded,
