@@ -1,0 +1,565 @@
+{
+  "hypothesis_id": "eviscerate-infernal-step",
+  "interaction": "Maximum Sacrificial Flames and Frenzy supply for Eviscerate",
+  "required_conditions": [
+    "Maximum Sacrificial Flames",
+    "Sufficient Frenzy generation outside Eviscerate",
+    "Sustain self damage"
+  ],
+  "comparisons": [
+    {
+      "label": "Eviscerate Oro on/off",
+      "kind": "unique",
+      "with": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "without": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "empty"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Infernal Step Oro on/off",
+      "kind": "unique",
+      "with": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          }
+        },
+        "skills": {
+          "main": 2,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "without": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "empty"
+          }
+        },
+        "skills": {
+          "main": 2,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Engage + Greentusk / Infernal Step",
+      "kind": "charge",
+      "with": {
+        "gear": {
+          "Gloves": {
+            "kind": "unique",
+            "name": "Greentusk"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "without": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Combined / Infernal Step",
+      "kind": "charge",
+      "with": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          },
+          "Gloves": {
+            "kind": "unique",
+            "name": "Greentusk"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "without": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Combined / Engage + Greentusk",
+      "kind": "charge",
+      "with": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          },
+          "Gloves": {
+            "kind": "unique",
+            "name": "Greentusk"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "without": {
+        "gear": {
+          "Gloves": {
+            "kind": "unique",
+            "name": "Greentusk"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Giant's Blood dual wield / single",
+      "kind": "weapon",
+      "with": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          },
+          "Weapon 2": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          }
+        },
+        "tree": {
+          "action": "add",
+          "nodes": [
+            {
+              "id": 32349
+            }
+          ]
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "without": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Weapon sets / single",
+      "kind": "weapon",
+      "with": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          },
+          "Weapon 1 Swap": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          },
+          "Weapon 1 Set 3": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          }
+        },
+        "tree": {
+          "action": "add",
+          "nodes": [],
+          "weapon_set": 1
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ],
+              "sets": [
+                1
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ],
+              "sets": [
+                3
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ],
+              "sets": [
+                2
+              ]
+            }
+          ]
+        }
+      },
+      "without": {
+        "gear": {
+          "Weapon 1": {
+            "kind": "unique",
+            "name": "Oro's Sacrifice"
+          }
+        },
+        "skills": {
+          "main": 1,
+          "groups": [
+            {
+              "gems": [
+                {
+                  "name": "Eviscerate",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Infernal Step",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "gems": [
+                {
+                  "name": "Engage",
+                  "level": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
