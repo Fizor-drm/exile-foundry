@@ -1,0 +1,45 @@
+# Phase 0 実測記録（2026-12-17 JST）
+
+仕様 v0.2 はリポジトリ直下の提供ファイルを参照。内容の相違なし。新規の独立スパイク。PoB2 のソース変更なし。リーグ未指定、価格不使用。以下のパスはリポジトリ基準。
+
+## 0A　再計算とデータ
+
+Windows x64、i5-9400F、Node 24.21.0、LuaJIT 2.1.1795877850。VS 2022 x64 開発環境の PowerShell 7 で `./spikes/setup.ps1`、続いて `node spikes/bench.ts`。依存は .local 内。タグと HEAD を engine/version-lock.json に照合。LuaJIT の新しい字句解析に合わせて HeadlessWrapper と Launch の #@ 行のみロード時にメモリ上で読み飛ばす。公式 HeadlessWrapper の OnFrame と calcsTab.mainOutput を使用。標準出力の @@ 行だけが JSON 応答。計測の全標本は spikes/results/bench.json。
+
+### §12-1、25
+
+spikes/fixtures/known.xml は Lv85 Stormweaver、Fireball Lv3、合成 Ruby Ring、4739 と 22419（Int）。計算値を除いた小型の動作確認用ビルド。独立コピーの同一コミットの runtime/Path{space}of{space}Building-PoE2.exe を起動し、同 XML を開いた画面の左列を desktop.png に保存、表示値を desktop.json に転記した。再確認時は同版の Builds に XML を置き、開いて Projectile を選ぶ。
+
+|指標|画面|ヘッドレス|相対誤差|
+|---|---:|---:|---:|
+|Hit DPS（TotalDPS）|9.8|9.80833|0.085%|
+|Total DPS inc. Ignite（CombinedDPS）|9.8|9.81269|0.1295%|
+|EHP|870|870.09148|0.0105%|
+|Life / Spirit|1124 / 100|1124 / 100|0|
+|火 / 冷 / 雷 / 混沌|−50 / −20 / −50 / 0|同左|0|
+|Str / Dex / Int|7 / 7 / 50|同左|0|
+
+DPS、EHP、Life は絶対差÷期待値の絶対値が1%以下。他と期待値ゼロは完全一致、欠損・非有限は失敗。18407 を追加して両属性を Str に変更した状態（Str 17、Int 45、Life 1145）と元の状態を交互に評価。SwitchAttributeNode が作る hashOverrides を実ノードへ ReplaceNode → tree:ProcessStats → buildFlag → OnFrame。変更状態を SaveDB して再読込した系と、直接追加・削除した系で全返却項目が100組完全一致。適用範囲はこの編集に限る。
+
+### §12-2
+
+起動と事前の読込・編集を除き、Node の送信直前から JSON 応答までを直列に測定。各100回、中央値は50・51番目の平均、p95 は昇順95番目。XML は全体を毎回送信。
+
+|方式|中央値 ms|p95 ms|
+|---|---:|---:|
+|フルリロード|178.18|364.37|
+|in-place|34.71|105.33|
+
+単独起動から ready 3.35秒。Windows Working Set は起動時276 MiB、フル100回後1216 MiB、編集後1220 MiB、ピーク1224 MiB。長期の上限やリークの有無は未確認。新規2プロセス同時起動は3.21 / 3.29秒、同じXMLを同時再計算して両方完了まで246 ms、結果一致、314 / 317 MiB。これは初回の値。処理中に片方を強制終了して engine_crashed、もう片方は1 msの期限で engine_timeout と終了を確認。新プロセス起動3.94秒、入力再送で一致。再起動は試験ハーネスが担当。
+
+TypeScript / Node 継続を推奨。Interactive 常駐1、Search は必要時1を推奨し、長時間のメモリ増加と操作中の応答を再測定する。暫定100評価（編集90＋フル10）の p95 単純積算は13.1秒、起動込みの通常モード上限案30秒。ジョブ全体の p95 保証ではない。単発保護は15秒、再現モードの探索打ち切りは回数のみ。
+
+### §12-3
+
+[固定版](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5/src) の treeVersion 1_0。完全な抽出結果は実行時の .local/index.json、概要と実例は spikes/results/catalog.json。data.uniques の配列要素単位で通常435＋生成8＝443。バリアントを別件に数えない。
+
+- body 72、helmet 53、ring 38、gloves 37、shield 30、amulet 26、boots 25、mace 24、belt 21、flask 18、staff 17、bow 11、spear 10、jewel 9、sceptre 9、focus / quiver / wand 各8、talisman 6、crossbow 5。
+- axe、claw、coin、dagger、fishing、flail、incursionlimb、new、race、sword、traptool は各0。ゲーム内の不存在を意味しない。
+- 数値幅の括弧を検出した行は429件、Variant 宣言あり222件。例は Blackflame の (7-13)、Variant: Pre 0.5.0 / Current、{variant:1} / {variant:2}。原文も保持。Special/Generated.lua の8件（Against the Darkness 等）は変数 mod の組合せ未評価、探索対象外。
+- 10クラス、27アセンション、data.gems 1243件（サポート等含む）、5422ノード、隣接リスト延べ11390、isAttribute 305件。副は alternate_ascendancies がなく null。PassiveSpec:SelectSecondaryAscendClass も早期 return。副の実配分は未検証。
+- CountAllocNodes の順は総使用、アセンション、副、ソケット、セット1/2/3。既知入力 [2,0,0,0,0,0,0]。Modules/Build.lua の通常消費は総使用から（セット合計−最大セット）を引く。進行・クエスト報酬に応じた上限は別途必要。

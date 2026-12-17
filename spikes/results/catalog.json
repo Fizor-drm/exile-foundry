@@ -1,0 +1,162 @@
+{
+  "patch": "1.0",
+  "league": null,
+  "pob_version": "3d6df1a6600976d50131baa5698e606f31e51db5",
+  "config_scenario": "baseline",
+  "gear_assumptions": "template",
+  "classes": [
+    {
+      "ascendancies": [
+        "Infernalist",
+        "Blood Mage",
+        "Lich",
+        "Abyssal Lich"
+      ],
+      "id": 1,
+      "name": "Witch"
+    },
+    {
+      "ascendancies": [
+        "Deadeye",
+        "Pathfinder"
+      ],
+      "id": 2,
+      "name": "Ranger"
+    },
+    {
+      "ascendancies": [
+        "Master at Arms",
+        "Knight"
+      ],
+      "id": 3,
+      "name": "Duelist"
+    },
+    {
+      "ascendancies": [
+        "Assassin",
+        "Infiltrator"
+      ],
+      "id": 4,
+      "name": "Shadow"
+    },
+    {
+      "ascendancies": [
+        "Titan",
+        "Warbringer",
+        "Smith of Kitava"
+      ],
+      "id": 6,
+      "name": "Warrior"
+    },
+    {
+      "ascendancies": [
+        "Stormweaver",
+        "Chronomancer",
+        "Disciple of Varashta"
+      ],
+      "id": 7,
+      "name": "Sorceress"
+    },
+    {
+      "ascendancies": [
+        "Amazon",
+        "Spirit Walker",
+        "Ritualist"
+      ],
+      "id": 8,
+      "name": "Huntress"
+    },
+    {
+      "ascendancies": [
+        "Tactician",
+        "Witchhunter",
+        "Gemling Legionnaire"
+      ],
+      "id": 9,
+      "name": "Mercenary"
+    },
+    {
+      "ascendancies": [
+        "Martial Artist",
+        "Invoker",
+        "Acolyte of Chayula"
+      ],
+      "id": 10,
+      "name": "Monk"
+    },
+    {
+      "ascendancies": [
+        "Oracle",
+        "Shaman"
+      ],
+      "id": 11,
+      "name": "Druid"
+    }
+  ],
+  "secondary": null,
+  "gems": 1243,
+  "nodes": 5422,
+  "directed_links": 11390,
+  "attributes": 305,
+  "categories": {
+    "amulet": 26,
+    "axe": 0,
+    "belt": 21,
+    "body": 72,
+    "boots": 25,
+    "bow": 11,
+    "claw": 0,
+    "coin": 0,
+    "crossbow": 5,
+    "dagger": 0,
+    "fishing": 0,
+    "flail": 0,
+    "flask": 18,
+    "focus": 8,
+    "generated": 8,
+    "gloves": 37,
+    "helmet": 53,
+    "incursionlimb": 0,
+    "jewel": 9,
+    "mace": 24,
+    "new": 0,
+    "quiver": 8,
+    "race": 0,
+    "ring": 38,
+    "sceptre": 9,
+    "shield": 30,
+    "spear": 10,
+    "staff": 17,
+    "sword": 0,
+    "talisman": 6,
+    "traptool": 0,
+    "wand": 8
+  },
+  "total": 443,
+  "variant_rows": 222,
+  "range_rows": 429,
+  "generated": [
+    "Against the Darkness",
+    "From Nothing",
+    "Prism of Belief",
+    "Megalomaniac",
+    "Flesh Crucible",
+    "Grip of Kulemak",
+    "Heart of the Well",
+    "Loreweave"
+  ],
+  "sample": {
+    "name": "Blackflame",
+    "ranges": [
+      "(7-13)",
+      "(15-30)",
+      "(80-100)",
+      "(60-75)"
+    ],
+    "raw": "Blackflame\nAmethyst Ring\nVariant: Pre 0.5.0\nVariant: Current\nImplicits: 1\n{tags:chaos}+(7-13)% to Chaos Resistance\n{tags:mana}(15-30)% increased Mana Regeneration Rate\n{tags:fire}Ignite you inflict deals Chaos Damage instead of Fire Damage\n{variant:1}{tags:fire}50% increased Ignite Magnitude\n{variant:2}{tags:fire}(80-100)% increased Ignite Magnitude\n{variant:1}{tags:fire}50% increased Ignite Duration on Enemies\n{variant:2}{tags:fire}(60-75)% reduced Ignite Duration on Enemies\n{variant:2}{tags:fire,chaos}Withered you inflict also increases Fire Hit Damage Taken\n{variant:2}{tags:fire}Withered does not expire on Enemies Ignited by you\n",
+    "variants": [
+      "Pre 0.5.0",
+      "Current"
+    ]
+  }
+}
