@@ -123,7 +123,7 @@ export class PriceBook {
       const warnings: string[] = []
       const age = now - Date.parse(row.registered_at)
       if (age < 0 || age > policy.maxAgeMs) warnings.push('stale_price')
-      if (row.samples < policy.minSamples) warnings.push('insufficient_samples')
+      if (row.samples < policy.minSamples) warnings.push('price_sample_insufficient')
       const from = row.currency,
         to = q.currency ?? from
       let conversion = null
@@ -159,6 +159,7 @@ export class PriceBook {
         price: warnings.length ? null : value,
         source: row.source,
         samples: row.samples,
+        quantiles: null,
         registered_at: row.registered_at,
         original_currency: from,
         original_amount: warnings.length ? null : row.amount,
