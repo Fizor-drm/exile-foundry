@@ -17,7 +17,7 @@ npm test
 node packages/mcp/server.ts
 ```
 
-MCP クライアントには command に node、args に server.ts の絶対パスを指定する。stdio 専用。ビルドとスナップショットはプロセス内だけに保持する。終了前に build_export で保存する。価格は不明で、通貨履歴を装備価格に使わない。
+MCP クライアントには command に node、args に server.ts の絶対パスを指定する。stdio 専用。ビルドとスナップショットはプロセス内だけに保持する。終了前に build_export で保存する。装備価格は利用者が価格帳に登録する。通貨履歴は換算に限って使う。
 
 ## Phase 1A
 
@@ -77,3 +77,9 @@ build_search_mechanics と build_find_synergies で固定版データから仮�
 [手動ユニークの定義・装備手順と照合結果](docs/phase1c5-report.md) ・ [7比較の実測記録](docs/phase1c5-evidence.json)
 
 build_define_unique に英語版アイテムテキストを text として渡すと、MCP サーバーが .local/manual-uniques.json に保存する。build_set_gear で kind=unique と名前を指定する。同名の同梱データを優先し、手動版を選ぶときは origin=manual を指定する。未対応の効果は audit.unsupported_mechanics を参照。parsed_mods_only の値は部分計算として扱う。
+
+## Phase 1D
+
+[価格帳・予算付きジョブの入力例、実測とピン更新時の手順](docs/phase1d-report.md)
+
+build_price_register で出典と件数を登録し、build_price_check で有効期限と換算根拠を確認する。build_optimize_gear は部位別の候補と金額上限を受け取る。build_generate_start の strongest には equipment_budget と subprofile が必要。job_result の candidates が予算確認済み、unverified は価格未確認。いずれも在庫の保証はない。手動定義の更新には build_replace_unique を使い、build_unique_history で変更を確認できる。
