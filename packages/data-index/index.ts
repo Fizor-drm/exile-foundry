@@ -1,3 +1,4 @@
+import {Mechanics} from './mechanics.ts'
 import { Failure, check, type Input } from '../build-service/contracts.ts'
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -20,6 +21,9 @@ type Gem = {
   gameId?: string
   variantId?: string
   skillId?: string
+  tags:string[]
+  description:string
+  trigger:boolean
   support: boolean
   meta: boolean
   reservation: boolean
@@ -46,7 +50,7 @@ export type Catalog = {
   config: Record<string, { type: string; options: (string | number)[] }>
 }
 export async function catalog(dir: string, commit: string, generate: () => Promise<Catalog>) {
-  const path = resolve(dir, 'index-v2-' + commit + '.json')
+  const path = resolve(dir, 'index-v3-' + commit + '.json')
   if (existsSync(path)) {
     const cached = JSON.parse(readFileSync(path, 'utf8'))
     if (cached.commit === commit) return new Index(cached)
@@ -60,6 +64,7 @@ export async function catalog(dir: string, commit: string, generate: () => Promi
   return idx
 }
 export class Index {
+  mechanics:Mechanics
   db: Catalog
   nodes: Map<number, Passive>
   constructor(db: Catalog) {
@@ -67,6 +72,7 @@ export class Index {
     for (const list of [db.classes, db.nodes, db.gems, db.uniques])
       list.sort((a, b) => collator.compare(String(a.id), String(b.id)))
     this.db = db
+    this.mechanics=new Mechanics(db)
     this.nodes = new Map(db.nodes.map((n) => [n.id, n]))
     check(
       this.nodes.size === db.nodes.length && db.classes.length && db.uniques.length,

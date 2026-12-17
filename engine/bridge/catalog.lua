@@ -10,8 +10,13 @@ end
 for id,g in pairs(data.gems) do
     local e=g.grantedEffect or {}
     local tags=e.skillTypes or {}
+    local names={}
+    for name,key in pairs(SkillType) do
+        if type(name)=="string" and tags[key] then table.insert(names,name) end
+    end
+    table.sort(names)
     table.insert(db.gems,{id=id,name=g.name or id,gameId=g.gameId,variantId=g.variantId,skillId=e.id,
-        support=not not e.support,meta=not not tags[SkillType.Meta],reservation=not not tags[SkillType.HasReservation]})
+        tags=names,description=e.description or "",trigger=not not e.isTrigger,support=not not e.support,meta=not not tags[SkillType.Meta],reservation=not not tags[SkillType.HasReservation]})
 end
 for id,n in pairs(build.spec.nodes) do
     local links={}
