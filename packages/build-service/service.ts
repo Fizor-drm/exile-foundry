@@ -174,7 +174,7 @@ export class Service {
           break
       }
       apply(b, index, change)
-      if (tool === 'build_set_tree' && args.weapon_set === undefined) previous = doc!.cache.xml
+      if (tool === 'build_set_tree' && args.weapon_set === undefined && !Object.keys(b.gear).some(k=>k.startsWith('Jewel '))) previous = doc!.cache.xml
     }
     structural(b, index)
     const result = await this.worker.request({

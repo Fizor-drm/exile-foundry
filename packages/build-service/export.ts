@@ -23,6 +23,7 @@ export function exportBuild(
   ])
   if (Array.isArray(b.runeSlots) && b.runeSlots.some((s) => s['@_runeName'] !== 'None'))
     omitted.add('rune_slots')
+  if(Object.keys(b.gear).some(k=>k.startsWith('Jewel '))) omitted.add('passive_jewels')
   if (b.inventory?.length) omitted.add('unequipped_items')
   if (b.extensions?.Notes) omitted.add('build_notes')
   const excluded = b.tree.filter((n) => n.set === 3).map((n) => n.id)

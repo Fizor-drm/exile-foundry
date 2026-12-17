@@ -109,6 +109,11 @@ export function structural(b: BuildState, index: Index) {
       String(n.id),
     )
   }
+  for(const slot of Object.keys(b.gear)){
+    if(!slot.startsWith('Jewel '))continue
+    const id=Number(slot.slice(6))
+    check(slot==='Jewel '+id && ids.has(id) && index.nodes.get(id)?.type==='Socket','invalid_slot',slot)
+  }
   const seen = reachable(b, index)
   check(
     seen.size === ids.size,
@@ -148,7 +153,7 @@ export function structural(b: BuildState, index: Index) {
 
 function applyGear(b: BuildState, index: Index, gear: Input<'build_set_gear'>['gear']) {
   for (const [slot, v] of Object.entries(gear)) {
-    check(index.db.slots.includes(slot) && !slot.includes('Jewel Socket'), 'invalid_slot', slot)
+    check(/^Jewel [1-9]\d*$/.test(slot) || (index.db.slots.includes(slot) && !slot.includes('Jewel Socket')), 'invalid_slot', slot)
     if (v.kind === 'empty') {
       delete b.gear[slot]
       continue
