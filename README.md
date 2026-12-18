@@ -1,4 +1,4 @@
-# AI ビルド生成ツール（仮称）
+# Exile Foundry
 
 Path of Exile 2 のビルドを装備・ユニーク込みで構築し、固定版の Path of Building 2 をヘッドレスで再計算する。poe2-advisor から作り直した独立プロジェクトで、Oddsforge には組み込まない。ゲームクライアントには接続しない。
 

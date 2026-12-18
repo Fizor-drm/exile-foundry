@@ -67,7 +67,7 @@ const descriptions: Record<Name, string> = {
 }
 const pool = new Pool()
 const server = new Server(
-  { name: 'poe2-build-generator', version: '0.1.0' },
+  { name: 'exile-foundry', version: '0.1.0' },
   { capabilities: { tools: {} } },
 )
 async function close() {
